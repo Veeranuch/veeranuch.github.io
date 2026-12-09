@@ -89,8 +89,9 @@ function universeArtwork(index, description) {
 function showLobby() {
  const {view,panel}=showUniverseView('Portfolio Gallery');
  view.className='universe-view mpu-room-v3';
+ view.style.background='linear-gradient(rgba(7,19,35,.55),rgba(7,19,35,.8)),url(MPU_Portfolio_Gallery.png) center / cover no-repeat';
  const style=document.createElement('style');
- style.textContent='.mpu-room-v3{min-height:100svh;background:linear-gradient(145deg,#102e50,#071323);padding:clamp(20px,5vw,60px);box-sizing:border-box;color:#fff}.mpu-room-v3 h1{color:#f4d58d}.mpu-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1000px;margin:24px auto}.mpu-gallery-card{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid #b89a57;border-radius:16px;background:linear-gradient(135deg,#204c70,#10263f);color:#f4d58d;text-decoration:none;min-height:180px;box-sizing:border-box}.mpu-gallery-card:hover{background:#24577e}.mpu-gallery-card svg{width:100%;height:90px}.mpu-gallery-card small{color:#d1deed}';
+ style.textContent='.mpu-room-v3{min-height:100svh;background:linear-gradient(145deg,#102e50,#071323);padding:clamp(20px,5vw,60px);box-sizing:border-box;color:#fff}.mpu-room-v3 h1{color:#f4d58d}.mpu-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1000px;margin:24px auto}.mpu-gallery-card{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid #b89a57;border-radius:16px;background:rgba(10,32,54,.82);color:#f4d58d;text-decoration:none;min-height:180px;box-sizing:border-box}.mpu-gallery-card:hover{background:#24577e}.mpu-gallery-card svg{width:100%;height:90px}.mpu-gallery-card small{color:#d1deed}';
  view.prepend(style);
  const links=document.createElement('nav');links.className='mpu-gallery-grid';links.setAttribute('aria-label','Portfolio Gallery rooms');
  const descriptions=['Professional Portfolio','Innovation & Solutions','Insights & Knowledge','Professional Profile'];

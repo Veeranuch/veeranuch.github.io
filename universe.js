@@ -140,14 +140,42 @@ async function enterUniverse() {
   document.body.classList.add('in-universe');
   document.body.append(universe);
   loadUniverseScene(2).catch(() => {});
-  const { panel } = showUniverseView('Project Types');
-  const types = universeList(projectTypes, true);
-  const proceed = universeButton('Enter the Universe Lobby', () => {
+  const { view, panel } = showUniverseView('Project Types');
+  view.classList.add('cinematic-showcase');
+  const display = document.createElement('div');
+  display.className = 'cinematic-title';
+  display.setAttribute('aria-live', 'off');
+  const counter = document.createElement('p');
+  counter.className = 'cinematic-counter';
+  const proceed = universeButton('Skip to Universe Lobby', finish);
+  panel.append(display, counter, proceed);
+  let timer;
+  let index = 0;
+  function finish() {
+    clearTimeout(timer);
+    if (lobbyUnlocked) return;
     lobbyUnlocked = true;
     history.replaceState(null, '', location.pathname + location.search);
     showLobby();
-  });
-  panel.append(types, proceed);
+  }
+  function next() {
+    if (index >= projectTypes.length) return finish();
+    const [title, ...details] = projectTypes[index].split(' — ');
+    const item = document.createElement('div');
+    item.className = 'cinematic-item';
+    const name = document.createElement('h2');
+    name.textContent = title;
+    const detail = document.createElement('p');
+    detail.textContent = details.join(' — ');
+    item.append(name, detail);
+    display.replaceChildren(item);
+    counter.textContent = String(++index).padStart(2, '0') + ' / ' + projectTypes.length;
+    timer = setTimeout(next, 2200);
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    display.append(universeList(projectTypes));
+    proceed.textContent = 'Enter the Universe Lobby';
+  } else next();
 }
 
 if (universeGateway.dataset.state === 'open') enterUniverse();

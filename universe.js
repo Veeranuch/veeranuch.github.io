@@ -97,7 +97,7 @@ function showLobby() {
  const shapes=['M10 70V35H30V70M35 70V15H60V70M65 70V28H90V70M5 70H95','M40 10H60M45 10V35L20 70H80L55 35V10M30 55H70','M10 15H45V70H10ZM55 15H90V70H55ZM20 28H35M65 28H80','M50 12A15 15 0 1 0 50 42A15 15 0 1 0 50 12M20 75Q20 48 50 48Q80 48 80 75Z'];
  universeRooms.forEach((room,i)=>{
  const link=document.createElement('a');link.className='mpu-gallery-card';link.href='#'+room.id;
- const photo=document.createElement('div');photo.setAttribute('role','img');photo.setAttribute('aria-label',room.title+' gallery artwork');photo.style.cssText='height:180px;border-radius:10px;background-image:url(MPU_Portfolio_Gallery.png);background-repeat:no-repeat;background-size:400% auto;background-position:'+ (i*100/3)+'% center'; 
+ const photo=document.createElement('div');photo.setAttribute('role','img');photo.setAttribute('aria-label',room.title+' gallery artwork');photo.style.cssText='height:180px;border-radius:10px;background-image:url(MPU_Portfolio_Gallery.png);background-repeat:no-repeat;background-size:800% auto;background-position:'+ [35,50,65,80][i]+'% center'; 
  const title=document.createElement('strong');title.textContent=room.title;const sub=document.createElement('small');sub.textContent=descriptions[i];link.append(photo,title,sub);links.append(link);
  });
  view.append(links);return links;

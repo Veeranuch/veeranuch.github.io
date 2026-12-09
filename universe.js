@@ -3,15 +3,20 @@ const labTopics = ['PM Assistant','RFP & Vendor Selection','People Intelligence'
 const contentTopics = ['Three Kingdoms Leadership','Physical AI & Humanoid Robotics','People Work Personas'];
 
 const universeRooms = [
-  { id: 'experience', title: 'My Experience', scene: 3, left: '13%', topics: projectTypes },
-  { id: 'lab', title: 'My Lab', scene: 4, left: '33%', topics: labTopics },
-  { id: 'content', title: 'My Content', scene: 5, left: '53%', topics: contentTopics },
-  { id: 'about', title: 'About Me', scene: 6, left: '72%' },
+  { id: 'experience', title: 'My Experience', scene: 3, topics: projectTypes },
+  { id: 'lab', title: 'My Lab', scene: 4, topics: labTopics },
+  { id: 'content', title: 'My Content', scene: 5, topics: contentTopics },
+  { id: 'about', title: 'About Me', scene: 6 },
 ];
 const universeGateway = document.querySelector('.gateway');
 const universe = document.createElement('main');
 universe.className = 'universe';
 const sceneLoads = new Map();
+const galleryArtwork = new Image(1670, 941);
+galleryArtwork.className = 'universe-artwork';
+galleryArtwork.alt = 'My Professional Universe Portfolio Gallery, with the Guide Bot and four room doors.';
+galleryArtwork.fetchPriority = 'low';
+galleryArtwork.src = 'MPU_Portfolio_Gallery.png';
 
 function loadUniverseScene(index) {
   if (!sceneLoads.has(index)) {
@@ -51,13 +56,11 @@ function universeButton(label, activate) {
   return button;
 }
 
-function universeList(items, animate = false) {
+function universeList(items) {
   const list = document.createElement('ul');
-  if (animate) list.className = 'project-types';
-  items.forEach((item, index) => {
+  items.forEach(item => {
     const row = document.createElement('li');
     row.textContent = item;
-    if (animate) row.style.animationDelay = (index * 55) + 'ms';
     list.append(row);
   });
   return list;
@@ -84,31 +87,32 @@ function universeArtwork(index, description) {
 }
 
 function showLobby() {
-  const { view, panel } = showUniverseView('My Professional Universe');
-  view.classList.add('direct-lobby');
-  const subtitle = document.createElement('p');
-  subtitle.textContent = 'Choose a destination to explore my universe.';
-  panel.append(subtitle);
+  const { view, panel } = showUniverseView('Portfolio Gallery');
+  view.className = 'portfolio-gallery';
+  panel.className = 'gallery-heading';
+  const scene = document.createElement('div');
+  scene.className = 'lobby-scene';
   const links = document.createElement('nav');
-  links.className = 'direct-room-links';
-  links.setAttribute('aria-label', 'Universe rooms');
-  const descriptions = ['The Journey', 'The Creation', 'The Wisdom', 'The Essence'];
-  const symbols = ['✦', '◎', '✧', '◇'];
-  universeRooms.forEach((room, i) => {
+  links.className = 'room-links';
+  links.setAttribute('aria-label', 'Portfolio Gallery rooms');
+
+  universeRooms.forEach(room => {
     const link = document.createElement('a');
+    link.className = 'room-link';
     link.href = '#' + room.id;
-    const symbol = document.createElement('span');
-    symbol.className = 'room-symbol';
-    symbol.setAttribute('aria-hidden', 'true');
-    symbol.textContent = symbols[i];
-    const title = document.createElement('strong');
-    title.textContent = room.title;
-    const detail = document.createElement('small');
-    detail.textContent = descriptions[i];
-    link.append(symbol, title, detail);
+    const label = document.createElement('span');
+    label.textContent = room.title;
+    link.append(label);
     links.append(link);
   });
-  panel.append(links);
+
+  scene.append(galleryArtwork, links);
+  view.append(scene);
+  galleryArtwork.decode().then(() => {
+    scene.classList.add('artwork-ready');
+  }, () => {
+    galleryArtwork.hidden = true;
+  });
   return links;
 }
 
@@ -145,7 +149,6 @@ async function enterUniverse() {
   document.querySelector('.stage').hidden = true;
   document.body.classList.add('in-universe');
   document.body.append(universe);
-  loadUniverseScene(2).catch(() => {});
   lobbyUnlocked = true;
   history.replaceState(null, '', location.pathname + location.search);
   showLobby();

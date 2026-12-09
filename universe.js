@@ -14,7 +14,7 @@ universe.className = 'universe';
 const sceneLoads = new Map();
 const galleryArtwork = new Image(1670, 941);
 galleryArtwork.className = 'universe-artwork';
-galleryArtwork.alt = 'My Professional Universe Portfolio Gallery, with the Guide Bot and four room doors.';
+galleryArtwork.alt = 'My Professional Universe Portfolio Gallery, with four room doors.';
 galleryArtwork.fetchPriority = 'low';
 galleryArtwork.src = 'MPU_Portfolio_Gallery.png';
 
@@ -121,6 +121,7 @@ function showUniverseRoom(room) {
   view.classList.add('mpu-room-v3');
   const style = document.createElement('style');
   style.textContent = '.mpu-room-v3{box-sizing:border-box;width:100%;min-height:100svh;padding:clamp(16px,4vw,48px);background:linear-gradient(145deg,#102e50,#071323);color:#fff}.mpu-room-v3 .universe-panel,.mpu-room-v3 .lite-grid,.mpu-room-v3 .lite-detail{max-width:1000px;margin:0 auto}.mpu-room-v3 h1{color:#f4d58d;font-size:clamp(28px,5vw,48px)}.lite-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;padding:24px 0}.lite-card{display:block;width:100%;min-height:96px;text-align:left;padding:20px;border:1px solid #b89a57;border-radius:12px;background:#143658;color:#ffe4a6;font:600 18px system-ui;cursor:pointer}.lite-card[aria-expanded=true]{background:#23577e}.lite-detail{padding:16px;border:1px solid #597d9d;border-radius:12px;overflow-wrap:anywhere}.lite-detail[hidden]{display:none}.lite-detail li{margin:12px 0}.mpu-room-v3 button:focus-visible{outline:3px solid #8deaff;outline-offset:3px}';
+  style.textContent += '.mpu-room-v3 .lite-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;width:100%;box-sizing:border-box}.mpu-room-v3 button.lite-card{min-height:100px;padding:20px;font-size:18px;color:#ffe4a6;background:#143658}.mpu-room-v3 .lite-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:12px}.mpu-room-v3 button.lite-tile{min-height:76px;width:100%;white-space:normal;text-align:center;background:#15324d;border:1px solid #b89a57;border-radius:10px;color:#ffe4a6;padding:12px;overflow-wrap:anywhere}.mpu-room-v3 button[aria-pressed=true]{background:#23577e}.lite-info{margin-top:20px;padding:16px;border-top:1px solid #597d9d}.lite-info[hidden]{display:none}';
   view.prepend(style);
   panel.append(universeButton('Back to Portfolio Gallery', () => {
     history.pushState(null, '', location.pathname + location.search);
@@ -142,7 +143,24 @@ function showUniverseRoom(room) {
       if(wasOpen)return;
       button.setAttribute('aria-expanded','true');
       const h=document.createElement('h2');h.textContent=title;
-      detail.replaceChildren(h,universeList(items));
+      const cards=document.createElement('div');cards.className='lite-items';
+      const info=document.createElement('section');info.className='lite-info';info.hidden=true;
+      for(const item of items){
+        const tile=universeButton(item.split(' — ')[0],()=>{
+          cards.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+          tile.setAttribute('aria-pressed','true');
+          const heading=document.createElement('h3');heading.textContent=item.split(' — ')[0];
+          const p=document.createElement('p');
+          const industry=item==='Banking'?'Banking':item;
+          const matches=room.id==='experience'&&title==='Explore by Industry'?projectTypes.filter(t=>(t.split(' — ')[1]||'').includes(industry)):[];
+          p.textContent=matches.length?'Related project types':item.includes(' — ')?item.split(' — ').slice(1).join(' — '):'Detailed portfolio content is not yet published.';
+          info.replaceChildren(heading,p);
+          if(matches.length)info.append(universeList(matches.map(t=>t.split(' — ')[0])));
+          info.hidden=false;
+        });
+        tile.className='lite-tile';tile.setAttribute('aria-pressed','false');cards.append(tile);
+      }
+      detail.replaceChildren(h,cards,info);
     });
     button.className='lite-card';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','room-detail');grid.append(button);
   }

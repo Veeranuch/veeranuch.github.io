@@ -84,25 +84,31 @@ function universeArtwork(index, description) {
 }
 
 function showLobby() {
-  const { view } = showUniverseView('Universe Lobby');
-  const { container, ready } = universeArtwork(2, 'The illustrated Universe Lobby with four room entrances and the Guide Bot.');
-  container.className = 'lobby-scene';
+  const { view, panel } = showUniverseView('My Professional Universe');
+  view.classList.add('direct-lobby');
+  const subtitle = document.createElement('p');
+  subtitle.textContent = 'Choose a destination to explore my universe.';
+  panel.append(subtitle);
   const links = document.createElement('nav');
-  links.className = 'room-links';
+  links.className = 'direct-room-links';
   links.setAttribute('aria-label', 'Universe rooms');
-  universeRooms.forEach(room => {
+  const descriptions = ['The Journey', 'The Creation', 'The Wisdom', 'The Essence'];
+  const symbols = ['✦', '◎', '✧', '◇'];
+  universeRooms.forEach((room, i) => {
     const link = document.createElement('a');
-    link.className = 'room-link';
     link.href = '#' + room.id;
-    link.style.setProperty('--room-left', room.left);
-    const label = document.createElement('span');
-    label.textContent = room.title;
-    link.append(label);
+    const symbol = document.createElement('span');
+    symbol.className = 'room-symbol';
+    symbol.setAttribute('aria-hidden', 'true');
+    symbol.textContent = symbols[i];
+    const title = document.createElement('strong');
+    title.textContent = room.title;
+    const detail = document.createElement('small');
+    detail.textContent = descriptions[i];
+    link.append(symbol, title, detail);
     links.append(link);
   });
-  container.append(links);
-  view.append(container);
-  ready.then(loaded => container.classList.toggle('artwork-ready', loaded));
+  panel.append(links);
   return links;
 }
 
@@ -140,42 +146,9 @@ async function enterUniverse() {
   document.body.classList.add('in-universe');
   document.body.append(universe);
   loadUniverseScene(2).catch(() => {});
-  const { view, panel } = showUniverseView('Project Types');
-  view.classList.add('cinematic-showcase');
-  const display = document.createElement('div');
-  display.className = 'cinematic-title';
-  display.setAttribute('aria-live', 'off');
-  const counter = document.createElement('p');
-  counter.className = 'cinematic-counter';
-  const proceed = universeButton('Skip to Universe Lobby', finish);
-  panel.append(display, counter, proceed);
-  let timer;
-  let index = 0;
-  function finish() {
-    clearTimeout(timer);
-    if (lobbyUnlocked) return;
-    lobbyUnlocked = true;
-    history.replaceState(null, '', location.pathname + location.search);
-    showLobby();
-  }
-  function next() {
-    if (index >= projectTypes.length) return finish();
-    const [title, ...details] = projectTypes[index].split(' — ');
-    const item = document.createElement('div');
-    item.className = 'cinematic-item';
-    const name = document.createElement('h2');
-    name.textContent = title;
-    const detail = document.createElement('p');
-    detail.textContent = details.join(' — ');
-    item.append(name, detail);
-    display.replaceChildren(item);
-    counter.textContent = String(++index).padStart(2, '0') + ' / ' + projectTypes.length;
-    timer = setTimeout(next, 2200);
-  }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    display.append(universeList(projectTypes));
-    proceed.textContent = 'Enter the Universe Lobby';
-  } else next();
+  lobbyUnlocked = true;
+  history.replaceState(null, '', location.pathname + location.search);
+  showLobby();
 }
 
 if (universeGateway.dataset.state === 'open') enterUniverse();

@@ -118,19 +118,60 @@ function showLobby() {
 
 function showUniverseRoom(room) {
   const { view, panel } = showUniverseView(room.title);
-  panel.append(universeButton('Back to Universe Lobby', () => {
+  view.classList.add('mpu-room-v3');
+  const style = document.createElement('style');
+  style.textContent = `
+    .mpu-room-v3 { min-height:100svh; width:100%; padding:clamp(16px,4vw,64px); color:#eefaff; background:radial-gradient(ellipse at 50% 0%,#185d91,#071d38 60%,#04101e); }
+    .mpu-room-v3 .universe-panel { max-width:1100px; margin:auto; }
+    .mpu-room-v3 h1 { color:#ffe2a0; font-size:clamp(32px,5vw,64px); }
+    .mpu-room-v3 .room-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:20px; margin:32px auto; max-width:1100px; }
+    .mpu-room-v3 .room-card { text-align:left; padding:28px; min-height:150px; border:1px solid #e7bf71; border-radius:18px; color:#fff; background:linear-gradient(145deg,#164e79,#081c35); box-shadow:0 0 24px #38bdf833,inset 0 0 18px #38bdf822; cursor:pointer; font:inherit; }
+    .mpu-room-v3 .room-card strong { display:block; font-size:24px; color:#ffe2a0; margin-bottom:12px; }
+    .mpu-room-v3 button:focus-visible { outline:3px solid #8deaff; outline-offset:4px; }
+    .mpu-room-v3 .room-detail { max-width:1100px; margin:auto; padding:20px; border:1px solid #6bbce0; border-radius:16px; background:#081c35; }
+    .mpu-room-v3 .room-detail li { padding:8px 0; }
+  `;
+  view.prepend(style);
+  panel.append(universeButton('Back to Portfolio Gallery', () => {
     history.pushState(null, '', location.pathname + location.search);
     showLobby().querySelector('[href="#' + room.id + '"]').focus();
   }));
-  const { container } = universeArtwork(room.scene, room.title + ' illustrated scene');
-  container.className = room.scene === 6 ? 'room-artwork profile-artwork' : 'room-artwork';
-  view.append(container);
-  if (room.topics) {
-    const topics = document.createElement('div');
-    topics.className = 'universe-panel';
-    topics.append(universeList(room.topics));
-    view.append(topics);
+  const grid = document.createElement('div');
+  grid.className = 'room-grid';
+  const detail = document.createElement('section');
+  detail.className = 'room-detail';
+  detail.hidden = true;
+  const groups = {
+    experience: [
+      ['Explore by Industry','Browse professional experience by industry.',['Banking','Insurance','Healthcare','Medical Schools','Pharma','Manufacturing','Automotive','Semiconductor','Construction','Real Estate','Oil and Gas','Retail']],
+      ['Explore by Project Type','Browse professional experience by solution domain.',projectTypes]
+    ],
+    lab: [
+      ['Solutions','Practical solution concepts and prototypes.',labTopics],
+      ['Challenges & Hackathons','Innovation challenges and competitions.', ['Atlassian Codegeist','ABS Business Open','Global Innovation Grand Challenge','KPMG Cybersecurity Challenge']],
+      ['Games & Simulations','Interactive learning concepts.', ['Three Kingdoms Strategy Lab','Dream Cat Workplace Story','Project Warroom Simulation']]
+    ],
+    content: [['Leadership & Strategy','Explore leadership concepts.',[contentTopics[0]]],['Technology & Innovation','Explore emerging technology.',[contentTopics[1]]],['People Management','Explore workplace behavior.',[contentTopics[2]]]],
+    about: [['Professional Experience','Project management and transformation.', ['PMP Certified','Project Management','Business Analysis','Digital Transformation']],['Core Competencies','Professional capabilities.', ['Project Governance','Stakeholder Management','Process Improvement','Risk Management','Change Management']],['Tools & Technology','Professional toolkit.', ['Microsoft Project','Smartsheet','Confluence','Asana','Miro','Microsoft Visio','Azure DevOps','SQL','Salesforce','GitHub','Figma']]]
+  };
+  for (const [title, description, items] of groups[room.id] || []) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'room-card';
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    button.append(heading, document.createTextNode(description));
+    button.addEventListener('click', () => {
+      const h = document.createElement('h2');
+      h.textContent = title;
+      h.tabIndex = -1;
+      detail.replaceChildren(h, universeList(items));
+      detail.hidden = false;
+      h.focus();
+    });
+    grid.append(button);
   }
+  view.append(grid, detail);
 }
 
 let lobbyUnlocked = false;

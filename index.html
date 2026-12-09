@@ -17,22 +17,46 @@
       color: #fff;
       font: 1rem/1.4 system-ui, sans-serif;
     }
+    .stage {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+    }
     .gateway {
       width: min(100%, 1800px, calc((100svh - 16px) * 1671 / 941));
       position: relative;
       isolation: isolate;
     }
+    @media (max-width: 600px) and (orientation: portrait) {
+      body {
+        padding: 0;
+        background: radial-gradient(ellipse at center, #093526, #020b08 72%);
+      }
+      .stage { overflow: clip; }
+      .gateway {
+        /* Use the peripheral artwork as bleed while keeping the guide and gateway in view. */
+        width: min(114vw, calc(100svh * 1671 / 941));
+      }
+    }
     .artwork { display: block; width: 100%; height: auto; }
-    .doors, .leaf { position: absolute; inset: 0; pointer-events: none; }
+    .doors, .leaf, .doors::after { position: absolute; inset: 0; pointer-events: none; }
     .doors {
       visibility: hidden;
       clip-path: polygon(26.8% 47%, 35.5% 29%, 64.5% 29%, 73.2% 47%, 73.2% 79.4%, 26.8% 79.4%);
       background: radial-gradient(ellipse at 50% 57%, #d6ffed, #24d68e 13%, #055234 33%, #00190f 61%);
     }
     .gateway[data-state] .doors { visibility: visible; }
+    .doors::after {
+      content: "";
+      background: radial-gradient(ellipse at 50% 57%, #a1ffcd80, #35f78a38 40%, transparent 75%);
+      opacity: 0;
+      transition: opacity 650ms ease-out;
+    }
+    .gateway[data-state="open"] .doors::after { opacity: 1; }
     .leaf {
       background: url("matrix.jpg") center / 100% 100% no-repeat;
-      transition: transform 1350ms cubic-bezier(.45, 0, .25, 1);
+      transition: transform 2750ms cubic-bezier(.42, 0, .35, 1);
     }
     .leaf-left { clip-path: inset(0 50% 0 0); }
     .leaf-right { clip-path: inset(0 0 0 50%); }
@@ -47,14 +71,12 @@
       /* Keep the foreground guide's speech bubble in front of the moving doors. */
       clip-path: polygon(19% 51%, 24% 51%, 31% 54%, 33.8% 57%, 34% 67%, 32.2% 70.5%, 20% 73%, 17% 68%, 17% 57%);
     }
-    .enter, .completion {
+    .enter {
       position: absolute;
       inset-inline: 33%;
       top: 85.5%;
       transform: translateY(-50%);
       min-height: 44px;
-    }
-    .enter {
       height: 11%;
       padding: 0;
       border: 0;
@@ -64,39 +86,39 @@
     }
     .enter:focus-visible { outline: 3px solid white; outline-offset: 2px; }
     .enter[aria-disabled="true"] { cursor: default; }
-    .completion {
-      inset-inline: 32%;
-      display: grid;
-      place-items: center;
-      margin: 0;
-      padding: 4px;
-      border: 1px solid #72f6b5;
-      border-radius: 6px;
-      background: #042319;
-      text-align: center;
-      font-size: clamp(.75rem, 2.6vw, 1.125rem);
+    .status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     [hidden] { display: none; }
     @media (prefers-reduced-motion: reduce) {
-      .leaf { transition: none; }
+      .leaf, .doors::after { transition: none; }
     }
   </style>
 </head>
 <body>
-  <main class="gateway" aria-label="My Professional Universe">
-    <img class="artwork" src="matrix.jpg" width="1671" height="941"
-         alt="Gold MPU logo above a green Matrix gateway. At left, a guide bot welcomes you to My Professional Universe.">
-    <div class="doors" aria-hidden="true">
-      <div class="leaf leaf-left"></div>
-      <div class="leaf leaf-right"></div>
-    </div>
-    <button class="enter" type="button" aria-label="Enter the Universe"></button>
-    <p class="completion" tabindex="-1" hidden>Gateway open</p>
-  </main>
+  <div class="stage">
+    <main class="gateway" aria-label="My Professional Universe">
+      <img class="artwork" src="matrix.jpg" width="1671" height="941"
+           alt="Gold MPU logo above a green Matrix gateway. At left, a guide bot welcomes you to My Professional Universe.">
+      <div class="doors" aria-hidden="true">
+        <div class="leaf leaf-left"></div>
+        <div class="leaf leaf-right"></div>
+      </div>
+      <button class="enter" type="button" aria-label="Enter the Universe"></button>
+      <p class="status" role="status"></p>
+    </main>
+  </div>
   <script>
     const gateway = document.querySelector('.gateway');
     const enter = gateway.querySelector('.enter');
-    const completion = gateway.querySelector('.completion');
+    const status = gateway.querySelector('.status');
     const leaves = [...gateway.querySelectorAll('.leaf')];
 
     enter.addEventListener('click', async () => {
@@ -109,8 +131,7 @@
       await Promise.allSettled(animations.map(animation => animation.finished));
 
       gateway.dataset.state = 'open';
-      completion.hidden = false;
-      if (document.activeElement === enter) completion.focus();
+      status.textContent = 'Gateway open';
       enter.hidden = true;
     });
   </script>

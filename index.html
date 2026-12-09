@@ -1,1 +1,220 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Professional Universe</title><style>*{box-sizing:border-box}body{margin:0;background:#111a30;color:#fff;font:16px system-ui}button{cursor:pointer;font:inherit;border:1px solid #c9a363;border-radius:8px;padding:12px 18px;background:#fff4d9;color:#17213a}button:hover,button:focus{background:#fff;outline:2px solid #d6ad66}nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px;background:#111a30;position:sticky;top:0;z-index:3}nav button{padding:8px 12px;background:#202c46;color:#fff}main{max-width:1500px;margin:auto}.scene{position:relative}.scene img{display:block;width:100%;height:auto}.hot{position:absolute;background:transparent;border:0;border-radius:0;padding:0}.hot:hover,.hot:focus{background:#fff2;outline:2px solid gold}.panel{padding:24px;background:#f8f3e9;color:#17213a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.grid button{text-align:left;background:white}.panel h1{font-family:Georgia}.fade{animation:fade 1s ease}@keyframes fade{from{opacity:.2;transform:scale(.99)}to{opacity:1;transform:scale(1)}}textarea{width:100%;min-height:150px;padding:12px;font:inherit}small{color:#76634b}.enter{display:block;margin:12px auto} @media(prefers-reduced-motion:reduce){.fade{animation:none}}</style></head><body><nav id="nav" hidden style="display:none"></nav><main id="main"></main><script src="scene-0.js"></script><script src="scene-1.js"></script><script src="scene-2.js"></script><script src="scene-3.js"></script><script src="scene-4.js"></script><script src="scene-5.js"></script><script src="scene-6.js"></script><script>const imgs={"home": window.sceneAssets[0], "open": window.sceneAssets[1], "gallery": window.sceneAssets[2], "experience": window.sceneAssets[3], "lab": window.sceneAssets[4], "content": window.sceneAssets[5], "about": window.sceneAssets[6]};const main=document.getElementById('main'),nav=document.getElementById('nav');const labels={home:'Entrance',gallery:'Gallery',experience:'Experience',lab:'Lab',content:'Content',about:'About Me',jd:'Map Your JD'};const projects=['CRM Implementation — Automotive, Real Estate, Pharma, Oil & Gas, Cement, Construction','ERP Implementation — Manufacturing','Warehouse & JIT — Semiconductor','TMS — Retail','Process Improvement & Strategy Roadmapping — Automotive, Healthcare, Banking IT, Medical Schools','Data Management — Medical Schools, Banking RDT, Banking SSOT','Technology & Vendor Selection — Insurance, Healthcare','System Decommissioning — Automotive','Target Operating Model — Banking IT','Business Amalgamation — Insurance','Mobile Application — Banking Debt Collection','Contact Center UI Redesign & Knowledge Management — Banking'];const labs=['PM Assistant','RFP & Vendor Selection','People Intelligence','Sales Performance Toolkit','Digital Transformation Assessment','Market & Competitive Intelligence','Change Management Assistant','Security Assessment'];const contents=['Three Kingdoms Leadership','Physical AI & Humanoid Robotics','People Work Personas'];function btn(t,fn){let b=document.createElement('button');b.textContent=t;b.onclick=fn;return b}function panel(title){let p=document.createElement('section');p.className='panel';let h=document.createElement('h1');h.textContent=title;p.append(h);main.append(p);return p}function grid(p,items,fn){let g=document.createElement('div');g.className='grid';items.forEach((v,i)=>g.append(btn(v,()=>fn(v,i))));p.append(g)}function scene(k){let s=document.createElement('div');s.className='scene fade';let im=document.createElement('img');im.src=imgs[k];im.alt=labels[k]||'Open doors';s.append(im);main.append(s);return s}function hot(s,t,x,y,w,h,fn){let b=btn(t,fn);b.className='hot';b.textContent='';b.setAttribute('aria-label',t);b.title=t;Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});s.append(b)}function enter(){main.replaceChildren();scene('open');setTimeout(()=>show('gallery'),1100)}function show(k){main.replaceChildren();nav.replaceChildren();nav.style.display=k==='home'?'none':'flex';Object.keys(labels).forEach(v=>nav.append(btn(labels[v],()=>show(v))));window.scrollTo(0,0);if(k==='home'){let s=scene(k);hot(s,'Enter',34,65,45,32,enter);let b=btn('Enter My Professional Universe →',enter);b.className='enter';main.append(b);return}if(k==='jd'){let p=panel('Discover My Value');let t=document.createElement('textarea');t.placeholder='Paste job description here';p.append(t,btn('Analyze JD',()=>analyze(t.value,p)));return}let s=scene(k);if(k==='gallery'){['experience','lab','content','about'].forEach((v,i)=>hot(s,labels[v],10+i*20,25,19,53,()=>show(v)));grid(panel('Explore the Gallery'),['experience','lab','content','about','jd'].map(v=>labels[v]),(_,i)=>show(['experience','lab','content','about','jd'][i]));}if(k==='experience')grid(panel('Explore by Project Type'),projects,v=>detail(v,'Professional experience — case study outline. Role, scope, lifecycle, challenges and results require project-level validation.','experience'));if(k==='lab')grid(panel('Eight Core Solutions'),labs,v=>detail(v,'Independent professional lab — concept / research. Working product status not verified.','lab'));if(k==='content')grid(panel('Thought Leadership Series'),contents,v=>detail(v,'Series overview — individual published episode links pending verification.','content'));if(k==='about'){let p=panel('Professional Profile');p.append(document.createTextNode('16+ years • 9 professional roles • 10 industries • PMP® • 3 degrees. Tools: Jira, Confluence, MS Project, Miro, Visio, SharePoint, Power BI, Asana.'));p.append(document.createElement('hr'),btn('Map Your JD',()=>show('jd')))}}function detail(t,d,k){main.replaceChildren();let p=panel(t);p.append(document.createTextNode(d),document.createElement('hr'),btn('Back to '+labels[k],()=>show(k)));window.scrollTo(0,0)}function analyze(v,p){let old=document.getElementById('results');if(old)old.remove();let r=document.createElement('div');r.id='results';if(!v.trim()){r.textContent='Please paste a job description.';p.append(r);return}let rules=[['Project management / PMP',/project manag|pmp/i,'PMP; project delivery experience'],['Agile / Scrum',/agile|scrum/i,'Salesforce Sales Cloud; acting Scrum Master'],['Banking / financial services',/banking|financial services|insurance/i,'RDT, SSOT, debt collection, insurance amalgamation'],['CRM / ERP',/crm|erp|salesforce/i,'Salesforce and QAD implementation'],['Data transformation',/data|governance/i,'RDT, SSOT and medical schools data program'],['ServiceNow',/servicenow/i,'No hands-on experience reported']];let h=document.createElement('h2');h.textContent='Preliminary evidence mapping';r.append(h);rules.filter(a=>a[1].test(v)).forEach(a=>{let q=document.createElement('p');q.textContent=a[0]+' — '+a[2];r.append(q)});let note=document.createElement('p');note.textContent='Keyword prototype only. Unmatched requirements need manual review; no validated score or radar.';r.append(note);p.append(r)}show('home');</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>My Professional Universe</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #111a30; color: #fff; font: 16px/1.5 system-ui; }
+    button {
+      cursor: pointer;
+      font: inherit;
+      border: 1px solid #c9a363;
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      background: #fff4d9;
+      color: #17213a;
+    }
+    button:hover { background: #fff; }
+    button:focus-visible { outline: 3px solid #b27828; outline-offset: 2px; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 12px;
+      background: #111a30;
+    }
+    nav[hidden] { display: none; }
+    nav button { padding-inline: 12px; background: #202c46; color: #fff; }
+    nav button:hover { background: #334361; }
+    main { max-width: 1500px; margin: auto; }
+    .scene { position: relative; }
+    .scene img { display: block; width: 100%; height: auto; }
+    .scene .open-doors { position: absolute; inset: 0; pointer-events: none; }
+    .hot {
+      position: absolute;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      min-height: 0;
+      padding: 0;
+    }
+    .hot:hover, .hot:focus-visible { background: #fff2; outline: 2px solid gold; }
+    .panel { padding: clamp(16px, 4vw, 32px); background: #f8f3e9; color: #17213a; }
+    .panel h1 { margin: 0 0 16px; font: bold clamp(1.5rem, 4vw, 2.25rem)/1.2 Georgia, serif; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+    .grid button { text-align: left; background: white; overflow-wrap: anywhere; }
+    .grid button:hover { background: #fff4d9; }
+    textarea { width: 100%; min-height: 150px; padding: 12px; font: inherit; }
+    .enter { display: block; max-width: calc(100% - 32px); margin: 16px auto; }
+    @media (max-width: 900px), (pointer: coarse) {
+      .hot { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="nav" aria-label="Main navigation" hidden></nav>
+  <main id="main"></main>
+  <script src="scene-0.js"></script>
+  <script src="scene-1.js"></script>
+  <script src="scene-2.js"></script>
+  <script src="scene-3.js"></script>
+  <script src="scene-4.js"></script>
+  <script src="scene-5.js"></script>
+  <script src="scene-6.js"></script>
+  <script>
+const imgs={"home": window.sceneAssets[0], "open": window.sceneAssets[1], "gallery": window.sceneAssets[2], "experience": window.sceneAssets[3], "lab": window.sceneAssets[4], "content": window.sceneAssets[5], "about": window.sceneAssets[6]};
+const main=document.getElementById('main'),nav=document.getElementById('nav');
+const labels={home:'Entrance',gallery:'Gallery',experience:'Experience',lab:'Lab',content:'Content',about:'About Me',jd:'Map Your JD'};
+const projects=['CRM Implementation — Automotive, Real Estate, Pharma, Oil & Gas, Cement, Construction','ERP Implementation — Manufacturing','Warehouse & JIT — Semiconductor','TMS — Retail','Process Improvement & Strategy Roadmapping — Automotive, Healthcare, Banking IT, Medical Schools','Data Management — Medical Schools, Banking RDT, Banking SSOT','Technology & Vendor Selection — Insurance, Healthcare','System Decommissioning — Automotive','Target Operating Model — Banking IT','Business Amalgamation — Insurance','Mobile Application — Banking Debt Collection','Contact Center UI Redesign & Knowledge Management — Banking'];
+const labs=['PM Assistant','RFP & Vendor Selection','People Intelligence','Sales Performance Toolkit','Digital Transformation Assessment','Market & Competitive Intelligence','Change Management Assistant','Security Assessment'];
+const contents=['Three Kingdoms Leadership','Physical AI & Humanoid Robotics','People Work Personas'];
+
+const rooms = ['experience', 'lab', 'content', 'about'];
+const galleryDestinations = [...rooms, 'jd'];
+const openDoors = new Image(1650, 929);
+openDoors.alt = 'Open doors';
+openDoors.className = 'open-doors';
+openDoors.src = imgs.open;
+let entering = false;
+
+function btn(label, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function panel(title) {
+  const section = document.createElement('section');
+  section.className = 'panel';
+  const heading = document.createElement('h1');
+  heading.textContent = title;
+  heading.tabIndex = -1;
+  section.append(heading);
+  main.append(section);
+  return section;
+}
+
+function grid(section, items, select) {
+  const choices = document.createElement('div');
+  choices.className = 'grid';
+  items.forEach((item, index) => choices.append(btn(item, () => select(item, index))));
+  section.append(choices);
+}
+
+function scene(key) {
+  const section = document.createElement('div');
+  section.className = 'scene';
+  const image = new Image(...(key === 'about' ? [1024, 1536] : [1650, 929]));
+  image.src = imgs[key];
+  image.alt = key === 'home' ? 'Welcome to My Professional Universe' : labels[key];
+  section.append(image);
+  main.append(section);
+  return section;
+}
+
+function hot(section, label, x, y, width, height, select) {
+  const button = btn(label, select);
+  button.className = 'hot';
+  button.textContent = '';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  Object.assign(button.style, { left: x + '%', top: y + '%', width: width + '%', height: height + '%' });
+  section.append(button);
+}
+
+function focusMain() {
+  main.querySelector('h1, .enter')?.focus();
+}
+
+async function enter(entrance) {
+  if (entering) return;
+  entering = true;
+  main.setAttribute('aria-busy', 'true');
+
+  try {
+    await openDoors.decode();
+    entrance.append(openDoors);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Blend the supplied closed and open artwork, then hold the open view.
+      const opening = openDoors.animate(
+        [{ opacity: 0 }, { opacity: 1, offset: 0.75 }, { opacity: 1 }],
+        { duration: 1100, easing: 'ease-in-out' }
+      );
+      await opening.finished;
+    }
+  } catch {
+    // Keep the gallery reachable if artwork decoding or playback fails.
+  } finally {
+    openDoors.remove();
+    main.removeAttribute('aria-busy');
+    entering = false;
+    show('gallery');
+  }
+}
+
+function showProject(project, back) {
+  detail(project, 'Professional experience — case study outline. Role, scope, lifecycle, challenges and results require project-level validation.', back);
+}
+
+function show(key, moveFocus = true) {
+  main.replaceChildren();
+  nav.replaceChildren();
+  nav.hidden = key === 'home';
+  const destinations = key === 'gallery' ? ['home'] : ['home', 'gallery', ...rooms, 'jd'];
+  destinations.forEach(destination => nav.append(btn(labels[destination], () => show(destination))));
+  window.scrollTo(0, 0);
+
+  if (key === 'home') {
+    const entrance = scene(key);
+    hot(entrance, 'Enter', 37, 86, 35, 10, () => enter(entrance));
+    const button = btn('Enter My Professional Universe →', () => enter(entrance));
+    button.className = 'enter';
+    main.append(button);
+  } else if (key === 'gallery') {
+    grid(panel('Explore by Project Type'), projects, project => showProject(project, 'gallery'));
+    grid(panel('Explore the Gallery'), galleryDestinations.map(key => labels[key]), (_, index) => {
+      show(galleryDestinations[index]);
+    });
+    const gallery = scene(key);
+    rooms.forEach((room, index) => hot(gallery, labels[room], 13 + index * 19.5, 28, 17, 35, () => show(room)));
+  } else if (key === 'jd') {
+    const section = panel('Discover My Value');
+    const description = document.createElement('textarea');
+    description.placeholder = 'Paste job description here';
+    section.append(description, btn('Analyze JD', () => analyze(description.value, section)));
+  } else {
+    scene(key);
+    if (key === 'experience') {
+      grid(panel('Explore by Project Type'), projects, project => showProject(project, 'experience'));
+    } else if (key === 'lab') {
+      grid(panel('Eight Core Solutions'), labs, title => detail(title, 'Independent professional lab — concept / research. Working product status not verified.', key));
+    } else if (key === 'content') {
+      grid(panel('Thought Leadership Series'), contents, title => detail(title, 'Series overview — individual published episode links pending verification.', key));
+    } else {
+      const profile = panel('Professional Profile');
+      profile.append('16+ years • 9 professional roles • 10 industries • PMP® • 3 degrees. Tools: Jira, Confluence, MS Project, Miro, Visio, SharePoint, Power BI, Asana.');
+      profile.append(document.createElement('hr'), btn('Map Your JD', () => show('jd')));
+    }
+  }
+  if (moveFocus) focusMain();
+}
+
+function detail(title, description, back) {
+  main.replaceChildren();
+  panel(title).append(description, document.createElement('hr'), btn('Back to ' + labels[back], () => show(back)));
+  window.scrollTo(0, 0);
+  focusMain();
+}
+
+function analyze(v,p){let old=document.getElementById('results');if(old)old.remove();let r=document.createElement('div');r.id='results';if(!v.trim()){r.textContent='Please paste a job description.';p.append(r);return}let rules=[['Project management / PMP',/project manag|pmp/i,'PMP; project delivery experience'],['Agile / Scrum',/agile|scrum/i,'Salesforce Sales Cloud; acting Scrum Master'],['Banking / financial services',/banking|financial services|insurance/i,'RDT, SSOT, debt collection, insurance amalgamation'],['CRM / ERP',/crm|erp|salesforce/i,'Salesforce and QAD implementation'],['Data transformation',/data|governance/i,'RDT, SSOT and medical schools data program'],['ServiceNow',/servicenow/i,'No hands-on experience reported']];let h=document.createElement('h2');h.textContent='Preliminary evidence mapping';r.append(h);rules.filter(a=>a[1].test(v)).forEach(a=>{let q=document.createElement('p');q.textContent=a[0]+' — '+a[2];r.append(q)});let note=document.createElement('p');note.textContent='Keyword prototype only. Unmatched requirements need manual review; no validated score or radar.';r.append(note);p.append(r)}
+show('home', false);
+  </script>
+</body>
+</html>

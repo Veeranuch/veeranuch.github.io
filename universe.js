@@ -87,33 +87,21 @@ function universeArtwork(index, description) {
 }
 
 function showLobby() {
-  const { view, panel } = showUniverseView('Portfolio Gallery');
-  view.className = 'portfolio-gallery';
-  panel.className = 'gallery-heading';
-  const scene = document.createElement('div');
-  scene.className = 'lobby-scene';
-  const links = document.createElement('nav');
-  links.className = 'room-links';
-  links.setAttribute('aria-label', 'Portfolio Gallery rooms');
-
-  universeRooms.forEach(room => {
-    const link = document.createElement('a');
-    link.className = 'room-link';
-    link.href = '#' + room.id;
-    const label = document.createElement('span');
-    label.textContent = room.title;
-    link.append(label);
-    links.append(link);
-  });
-
-  scene.append(galleryArtwork, links);
-  view.append(scene);
-  galleryArtwork.decode().then(() => {
-    scene.classList.add('artwork-ready');
-  }, () => {
-    galleryArtwork.hidden = true;
-  });
-  return links;
+ const {view,panel}=showUniverseView('Portfolio Gallery');
+ view.className='universe-view mpu-room-v3';
+ const style=document.createElement('style');
+ style.textContent='.mpu-room-v3{min-height:100svh;background:linear-gradient(145deg,#102e50,#071323);padding:clamp(20px,5vw,60px);box-sizing:border-box;color:#fff}.mpu-room-v3 h1{color:#f4d58d}.mpu-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1000px;margin:24px auto}.mpu-gallery-card{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid #b89a57;border-radius:16px;background:linear-gradient(135deg,#204c70,#10263f);color:#f4d58d;text-decoration:none;min-height:180px;box-sizing:border-box}.mpu-gallery-card:hover{background:#24577e}.mpu-gallery-card svg{width:100%;height:90px}.mpu-gallery-card small{color:#d1deed}';
+ view.prepend(style);
+ const links=document.createElement('nav');links.className='mpu-gallery-grid';links.setAttribute('aria-label','Portfolio Gallery rooms');
+ const descriptions=['Professional Portfolio','Innovation & Solutions','Insights & Knowledge','Professional Profile'];
+ const shapes=['M10 70V35H30V70M35 70V15H60V70M65 70V28H90V70M5 70H95','M40 10H60M45 10V35L20 70H80L55 35V10M30 55H70','M10 15H45V70H10ZM55 15H90V70H55ZM20 28H35M65 28H80','M50 12A15 15 0 1 0 50 42A15 15 0 1 0 50 12M20 75Q20 48 50 48Q80 48 80 75Z'];
+ universeRooms.forEach((room,i)=>{
+ const link=document.createElement('a');link.className='mpu-gallery-card';link.href='#'+room.id;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 85');svg.setAttribute('aria-hidden','true');
+ const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',shapes[i]);path.setAttribute('stroke','#e8c783');path.setAttribute('stroke-width','2');path.setAttribute('fill','none');svg.append(path);
+ const title=document.createElement('strong');title.textContent=room.title;const sub=document.createElement('small');sub.textContent=descriptions[i];link.append(svg,title,sub);links.append(link);
+ });
+ view.append(links);return links;
 }
 
 function showUniverseRoom(room) {
@@ -123,6 +111,7 @@ function showUniverseRoom(room) {
   style.textContent = '.mpu-room-v3{box-sizing:border-box;width:100%;min-height:100svh;padding:clamp(16px,4vw,48px);background:linear-gradient(145deg,#102e50,#071323);color:#fff}.mpu-room-v3 .universe-panel,.mpu-room-v3 .lite-grid,.mpu-room-v3 .lite-detail{max-width:1000px;margin:0 auto}.mpu-room-v3 h1{color:#f4d58d;font-size:clamp(28px,5vw,48px)}.lite-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;padding:24px 0}.lite-card{display:block;width:100%;min-height:96px;text-align:left;padding:20px;border:1px solid #b89a57;border-radius:12px;background:#143658;color:#ffe4a6;font:600 18px system-ui;cursor:pointer}.lite-card[aria-expanded=true]{background:#23577e}.lite-detail{padding:16px;border:1px solid #597d9d;border-radius:12px;overflow-wrap:anywhere}.lite-detail[hidden]{display:none}.lite-detail li{margin:12px 0}.mpu-room-v3 button:focus-visible{outline:3px solid #8deaff;outline-offset:3px}';
   style.textContent += '.mpu-room-v3 .lite-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;width:100%;box-sizing:border-box}.mpu-room-v3 button.lite-card{min-height:100px;padding:20px;font-size:18px;color:#ffe4a6;background:#143658}.mpu-room-v3 .lite-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:12px}.mpu-room-v3 button.lite-tile{min-height:76px;width:100%;white-space:normal;text-align:center;background:#15324d;border:1px solid #b89a57;border-radius:10px;color:#ffe4a6;padding:12px;overflow-wrap:anywhere}.mpu-room-v3 button[aria-pressed=true]{background:#23577e}.lite-info{margin-top:20px;padding:16px;border-top:1px solid #597d9d}.lite-info[hidden]{display:none}';
   view.prepend(style);
+  const banner=document.createElement('div');banner.style.cssText='height:clamp(100px,20vw,180px);border:1px solid #b89a57;border-radius:16px;margin:0 auto 24px;max-width:1000px;background:repeating-linear-gradient(120deg,transparent 0 38px,#80b9db18 39px 40px),linear-gradient(135deg,#204c70,#0b2038);display:grid;place-items:center;color:#f4d58d;font-size:clamp(20px,4vw,32px);letter-spacing:.12em';banner.textContent=room.title.toUpperCase();view.prepend(banner);
   panel.append(universeButton('Back to Portfolio Gallery', () => {
     history.pushState(null, '', location.pathname + location.search);
     showLobby().querySelector('[href="#' + room.id + '"]').focus();

@@ -4,217 +4,139 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>My Professional Universe</title>
+  <link rel="stylesheet" href="universe.css">
+  <title>MPU V2 | Matrix Gateway</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #111a30; color: #fff; font: 16px/1.5 system-ui; }
-    button {
-      cursor: pointer;
-      font: inherit;
-      border: 1px solid #c9a363;
-      border-radius: 8px;
-      min-height: 44px;
-      padding: 10px 16px;
-      background: #fff4d9;
-      color: #17213a;
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      background: #020b08;
+      color: #fff;
+      font: 1rem/1.4 system-ui, sans-serif;
     }
-    button:hover { background: #fff; }
-    button:focus-visible { outline: 3px solid #b27828; outline-offset: 2px; }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      padding: 12px;
-      background: #111a30;
+    .stage {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
     }
-    nav[hidden] { display: none; }
-    nav button { padding-inline: 12px; background: #202c46; color: #fff; }
-    nav button:hover { background: #334361; }
-    main { max-width: 1500px; margin: auto; }
-    .scene { position: relative; }
-    .scene img { display: block; width: 100%; height: auto; }
-    .scene .open-doors { position: absolute; inset: 0; pointer-events: none; }
-    .hot {
+    .gateway {
+      width: min(100%, 1800px, calc((100svh - 16px) * 1671 / 941));
+      position: relative;
+      isolation: isolate;
+    }
+    @media (max-width: 600px) and (orientation: portrait) {
+      body {
+        padding: 0;
+        background: radial-gradient(ellipse at center, #093526, #020b08 72%);
+      }
+      .stage { overflow: clip; }
+      .gateway {
+        /* Use the peripheral artwork as bleed while keeping the guide and gateway in view. */
+        width: min(114vw, calc(100svh * 1671 / 941));
+      }
+    }
+    .artwork { display: block; width: 100%; height: auto; }
+    .doors, .leaf, .doors::after { position: absolute; inset: 0; pointer-events: none; }
+    .doors {
+      visibility: hidden;
+      clip-path: polygon(26.8% 47%, 35.5% 29%, 64.5% 29%, 73.2% 47%, 73.2% 79.4%, 26.8% 79.4%);
+      background: radial-gradient(ellipse at 50% 57%, #d6ffed, #24d68e 13%, #055234 33%, #00190f 61%);
+    }
+    .gateway[data-state] .doors { visibility: visible; }
+    .doors::after {
+      content: "";
+      background: radial-gradient(ellipse at 50% 57%, #a1ffcd80, #35f78a38 40%, transparent 75%);
+      opacity: 0;
+      transition: opacity 650ms ease-out;
+    }
+    .gateway[data-state="open"] .doors::after { opacity: 1; }
+    .leaf {
+      background: url("matrix.jpg") center / 100% 100% no-repeat;
+      transition: transform 2750ms cubic-bezier(.42, 0, .35, 1);
+    }
+    .leaf-left { clip-path: inset(0 50% 0 0); }
+    .leaf-right { clip-path: inset(0 0 0 50%); }
+    .gateway[data-state] .leaf-left { transform: translateX(-24%); }
+    .gateway[data-state] .leaf-right { transform: translateX(24%); }
+    .gateway[data-state]::after {
+      content: "";
       position: absolute;
-      background: transparent;
-      border: 0;
-      border-radius: 0;
-      min-height: 0;
-      padding: 0;
+      inset: 0;
+      pointer-events: none;
+      background: url("matrix.jpg") center / 100% 100% no-repeat;
+      /* Keep the foreground guide's speech bubble in front of the moving doors. */
+      clip-path: polygon(19% 51%, 24% 51%, 31% 54%, 33.8% 57%, 34% 67%, 32.2% 70.5%, 20% 73%, 17% 68%, 17% 57%);
     }
-    .hot:hover, .hot:focus-visible { background: #fff2; outline: 2px solid gold; }
-    .panel { padding: clamp(16px, 4vw, 32px); background: #f8f3e9; color: #17213a; }
-    .panel h1 { margin: 0 0 16px; font: bold clamp(1.5rem, 4vw, 2.25rem)/1.2 Georgia, serif; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
-    .grid button { text-align: left; background: white; overflow-wrap: anywhere; }
-    .grid button:hover { background: #fff4d9; }
-    textarea { width: 100%; min-height: 150px; padding: 12px; font: inherit; }
-    .enter { display: block; max-width: calc(100% - 32px); margin: 16px auto; }
-    @media (max-width: 900px), (pointer: coarse) {
-      .hot { display: none; }
+    .enter {
+      position: absolute;
+      inset-inline: 33%;
+      top: 85.5%;
+      transform: translateY(-50%);
+      min-height: 44px;
+      height: 11%;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .enter:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+    .enter[aria-disabled="true"] { cursor: default; }
+    .status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    [hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .leaf, .doors::after { transition: none; }
     }
   </style>
 </head>
 <body>
-  <nav id="nav" aria-label="Main navigation" hidden></nav>
-  <main id="main"></main>
-  <script src="scene-0.js"></script>
-  <script src="scene-1.js"></script>
-  <script src="scene-2.js"></script>
-  <script src="scene-3.js"></script>
-  <script src="scene-4.js"></script>
-  <script src="scene-5.js"></script>
-  <script src="scene-6.js"></script>
+  <div class="stage">
+    <main class="gateway" aria-label="My Professional Universe">
+      <img class="artwork" src="matrix.jpg" width="1671" height="941"
+           alt="Gold MPU logo above a green Matrix gateway. At left, a guide bot welcomes you to My Professional Universe.">
+      <div class="doors" aria-hidden="true">
+        <div class="leaf leaf-left"></div>
+        <div class="leaf leaf-right"></div>
+      </div>
+      <button class="enter" type="button" aria-label="Enter the Universe"></button>
+      <p class="status" role="status"></p>
+    </main>
+  </div>
   <script>
-const imgs={"home": window.sceneAssets[0], "open": window.sceneAssets[1], "gallery": window.sceneAssets[2], "experience": window.sceneAssets[3], "lab": window.sceneAssets[4], "content": window.sceneAssets[5], "about": window.sceneAssets[6]};
-const main=document.getElementById('main'),nav=document.getElementById('nav');
-const labels={home:'Entrance',gallery:'Gallery',experience:'Experience',lab:'Lab',content:'Content',about:'About Me',jd:'Map Your JD'};
-const projects=['CRM Implementation — Automotive, Real Estate, Pharma, Oil & Gas, Cement, Construction','ERP Implementation — Manufacturing','Warehouse & JIT — Semiconductor','TMS — Retail','Process Improvement & Strategy Roadmapping — Automotive, Healthcare, Banking IT, Medical Schools','Data Management — Medical Schools, Banking RDT, Banking SSOT','Technology & Vendor Selection — Insurance, Healthcare','System Decommissioning — Automotive','Target Operating Model — Banking IT','Business Amalgamation — Insurance','Mobile Application — Banking Debt Collection','Contact Center UI Redesign & Knowledge Management — Banking'];
-const labs=['PM Assistant','RFP & Vendor Selection','People Intelligence','Sales Performance Toolkit','Digital Transformation Assessment','Market & Competitive Intelligence','Change Management Assistant','Security Assessment'];
-const contents=['Three Kingdoms Leadership','Physical AI & Humanoid Robotics','People Work Personas'];
+    const gateway = document.querySelector('.gateway');
+    const enter = gateway.querySelector('.enter');
+    const status = gateway.querySelector('.status');
+    const leaves = [...gateway.querySelectorAll('.leaf')];
 
-const rooms = ['experience', 'lab', 'content', 'about'];
-const galleryDestinations = [...rooms, 'jd'];
-const openDoors = new Image(1650, 929);
-openDoors.alt = 'Open doors';
-openDoors.className = 'open-doors';
-openDoors.src = imgs.open;
-let entering = false;
+    enter.addEventListener('click', async () => {
+      if (gateway.dataset.state) return;
+      enter.setAttribute('aria-disabled', 'true');
+      gateway.dataset.state = 'opening';
 
-function btn(label, onClick) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = label;
-  button.addEventListener('click', onClick);
-  return button;
-}
+      // Reading the animations flushes the new styles, including reduced motion.
+      const animations = leaves.flatMap(leaf => leaf.getAnimations());
+      await Promise.allSettled(animations.map(animation => animation.finished));
 
-function panel(title) {
-  const section = document.createElement('section');
-  section.className = 'panel';
-  const heading = document.createElement('h1');
-  heading.textContent = title;
-  heading.tabIndex = -1;
-  section.append(heading);
-  main.append(section);
-  return section;
-}
-
-function grid(section, items, select) {
-  const choices = document.createElement('div');
-  choices.className = 'grid';
-  items.forEach((item, index) => choices.append(btn(item, () => select(item, index))));
-  section.append(choices);
-}
-
-function scene(key) {
-  const section = document.createElement('div');
-  section.className = 'scene';
-  const image = new Image(...(key === 'about' ? [1024, 1536] : [1650, 929]));
-  image.src = imgs[key];
-  image.alt = key === 'home' ? 'Welcome to My Professional Universe' : labels[key];
-  section.append(image);
-  main.append(section);
-  return section;
-}
-
-function hot(section, label, x, y, width, height, select) {
-  const button = btn(label, select);
-  button.className = 'hot';
-  button.textContent = '';
-  button.setAttribute('aria-label', label);
-  button.title = label;
-  Object.assign(button.style, { left: x + '%', top: y + '%', width: width + '%', height: height + '%' });
-  section.append(button);
-}
-
-function focusMain() {
-  main.querySelector('h1, .enter')?.focus();
-}
-
-async function enter(entrance) {
-  if (entering) return;
-  entering = true;
-  main.setAttribute('aria-busy', 'true');
-
-  try {
-    await openDoors.decode();
-    entrance.append(openDoors);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // Blend the supplied closed and open artwork, then hold the open view.
-      const opening = openDoors.animate(
-        [{ opacity: 0 }, { opacity: 1, offset: 0.75 }, { opacity: 1 }],
-        { duration: 1100, easing: 'ease-in-out' }
-      );
-      await opening.finished;
-    }
-  } catch {
-    // Keep the gallery reachable if artwork decoding or playback fails.
-  } finally {
-    openDoors.remove();
-    main.removeAttribute('aria-busy');
-    entering = false;
-    show('gallery');
-  }
-}
-
-function showProject(project, back) {
-  detail(project, 'Professional experience — case study outline. Role, scope, lifecycle, challenges and results require project-level validation.', back);
-}
-
-function show(key, moveFocus = true) {
-  main.replaceChildren();
-  nav.replaceChildren();
-  nav.hidden = key === 'home';
-  const destinations = key === 'gallery' ? ['home'] : ['home', 'gallery', ...rooms, 'jd'];
-  destinations.forEach(destination => nav.append(btn(labels[destination], () => show(destination))));
-  window.scrollTo(0, 0);
-
-  if (key === 'home') {
-    const entrance = scene(key);
-    hot(entrance, 'Enter', 37, 86, 35, 10, () => enter(entrance));
-    const button = btn('Enter My Professional Universe →', () => enter(entrance));
-    button.className = 'enter';
-    main.append(button);
-  } else if (key === 'gallery') {
-    grid(panel('Explore by Project Type'), projects, project => showProject(project, 'gallery'));
-    grid(panel('Explore the Gallery'), galleryDestinations.map(key => labels[key]), (_, index) => {
-      show(galleryDestinations[index]);
+      gateway.dataset.state = 'open';
+      status.textContent = 'Gateway open';
+      enter.hidden = true;
+      gateway.dispatchEvent(new Event('gateway-open'));
     });
-    const gallery = scene(key);
-    rooms.forEach((room, index) => hot(gallery, labels[room], 13 + index * 19.5, 28, 17, 35, () => show(room)));
-  } else if (key === 'jd') {
-    const section = panel('Discover My Value');
-    const description = document.createElement('textarea');
-    description.placeholder = 'Paste job description here';
-    section.append(description, btn('Analyze JD', () => analyze(description.value, section)));
-  } else {
-    scene(key);
-    if (key === 'experience') {
-      grid(panel('Explore by Project Type'), projects, project => showProject(project, 'experience'));
-    } else if (key === 'lab') {
-      grid(panel('Eight Core Solutions'), labs, title => detail(title, 'Independent professional lab — concept / research. Working product status not verified.', key));
-    } else if (key === 'content') {
-      grid(panel('Thought Leadership Series'), contents, title => detail(title, 'Series overview — individual published episode links pending verification.', key));
-    } else {
-      const profile = panel('Professional Profile');
-      profile.append('16+ years • 9 professional roles • 10 industries • PMP® • 3 degrees. Tools: Jira, Confluence, MS Project, Miro, Visio, SharePoint, Power BI, Asana.');
-      profile.append(document.createElement('hr'), btn('Map Your JD', () => show('jd')));
-    }
-  }
-  if (moveFocus) focusMain();
-}
-
-function detail(title, description, back) {
-  main.replaceChildren();
-  panel(title).append(description, document.createElement('hr'), btn('Back to ' + labels[back], () => show(back)));
-  window.scrollTo(0, 0);
-  focusMain();
-}
-
-function analyze(v,p){let old=document.getElementById('results');if(old)old.remove();let r=document.createElement('div');r.id='results';if(!v.trim()){r.textContent='Please paste a job description.';p.append(r);return}let rules=[['Project management / PMP',/project manag|pmp/i,'PMP; project delivery experience'],['Agile / Scrum',/agile|scrum/i,'Salesforce Sales Cloud; acting Scrum Master'],['Banking / financial services',/banking|financial services|insurance/i,'RDT, SSOT, debt collection, insurance amalgamation'],['CRM / ERP',/crm|erp|salesforce/i,'Salesforce and QAD implementation'],['Data transformation',/data|governance/i,'RDT, SSOT and medical schools data program'],['ServiceNow',/servicenow/i,'No hands-on experience reported']];let h=document.createElement('h2');h.textContent='Preliminary evidence mapping';r.append(h);rules.filter(a=>a[1].test(v)).forEach(a=>{let q=document.createElement('p');q.textContent=a[0]+' — '+a[2];r.append(q)});let note=document.createElement('p');note.textContent='Keyword prototype only. Unmatched requirements need manual review; no validated score or radar.';r.append(note);p.append(r)}
-show('home', false);
   </script>
+  <script src="universe.js" defer></script>
 </body>
 </html>

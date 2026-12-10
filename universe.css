@@ -1,0 +1,112 @@
+body.in-universe {
+  display: block;
+  padding: 0;
+  overflow-x: visible;
+  background: #12182b;
+}
+
+.universe {
+  max-width: 1500px;
+  margin-inline: auto;
+  color: #fff8e9;
+}
+
+.universe [hidden] { display: none; }
+.universe :focus-visible { outline: 3px solid #ffd779; outline-offset: 3px; }
+
+.universe-panel {
+  padding: clamp(16px, 4vw, 48px);
+}
+
+.universe h1 {
+  margin: 0 0 16px;
+  font: 700 clamp(1.6rem, 4vw, 2.75rem)/1.15 Georgia, serif;
+}
+
+.universe h1:focus { outline: none; }
+
+.room-link, .universe button {
+  padding: 10px 14px;
+  border: 1px solid #ad864d;
+  border-radius: 8px;
+  background: #212a43;
+  color: inherit;
+}
+
+.universe-view { animation: project-reveal 230ms ease-out both; }
+
+@keyframes project-reveal {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.universe button, .room-link {
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.universe button:hover, .room-link:hover { background: #35425f; }
+.universe-artwork { display: block; width: 100%; height: auto; }
+.lobby-scene { position: relative; }
+.room-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+}
+.room-link {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+.room-artwork { max-width: 1100px; margin-inline: auto; }
+.room-artwork.profile-artwork { max-width: 680px; }
+
+.portfolio-gallery {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+}
+
+.gallery-heading, .artwork-ready .room-link span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 320px) {
+  .artwork-ready .room-links {
+    position: absolute;
+    inset: 33.5% 18% 32% 27%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+  }
+
+  .artwork-ready .room-link {
+    min-width: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    -webkit-tap-highlight-color: #bdf5ff40;
+  }
+
+  .artwork-ready .room-link:hover { background: #bdf5ff28; }
+}
+
+@media (max-width: 319px) {
+  .artwork-ready .room-link span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .universe-view { animation: none; }
+}

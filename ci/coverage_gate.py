@@ -17,6 +17,7 @@ def db_status(cond,rid,name,detail):
 n_pass=db.count('PASS');n_fail=db.count('FAIL')
 sec=sum(1 for l in db.splitlines() if re.search(r'PASS [A-L]\d?:',l))
 add('SEC-GUARD','No credentials / owner data / artwork / backups in repo or artifacts','PASS' if JOB['guard']=='success' else ('BLOCKED' if blocked('guard') else 'FAIL'),'guard job: '+JOB['guard'])
+add('SEC-OWNER-PHRASES','Owner-content screening of every text file and generated HTML against the out-of-repo denylist','PASS' if (os.environ.get('DENYLIST_SUPPLIED')=='true' and JOB['guard']=='success') else 'NOT RUN','denylist secret supplied to the guard' if os.environ.get('DENYLIST_SUPPLIED')=='true' else 'MPU_CONTENT_DENYLIST_B64 secret not set: only structural/secret/e-mail/synthetic-DATA checks ran in CI (owner-phrase scan run locally before push)')
 db_status(sec>=18 and not n_fail,'UAT08-03 (DB)','Publication security, draft filtering, independent publish/unpublish, rollback, backup/restore (SQL)','%d security blocks PASS, %d FAIL'%(sec,n_fail))
 db_status('PASS master data integrity (48 records)' in db,'MD-01','Master data integrity: 48 records, unique ids/slugs, all draft, no snapshots, whitelist','')
 engines=('chromium','firefox','webkit');ui={}

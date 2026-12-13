@@ -15,6 +15,7 @@ Suites: **public** = `mpu-qa.yml` on 100 % synthetic data; **private** = `mpu-qa
 | BR-MOBILE | Desktop and mobile | widths 1280 / 430 / 390 / 320 inside the suites; engines chromium, firefox, webkit | mock | yes | yes | physical devices, Safari, Edge (Owner UAT) |
 | SEC-PUB | Publication security + draft filtering | `db_015`, `db_018`, `db_019`, UI anon REST/Storage checks | PG16 + mock | yes | yes | live (Codex) |
 | MD-01 | Master data integrity | `ci/sql/master_integrity.sql` (generic); `03_reconcile_report.sql` (owner hash) | PG16 | generic | generic + owner hash | live hash on mpu-qa (done) |
+| SEC-OWNER-PHRASES | owner-phrase screening vs out-of-repo denylist (hashes) | guard | - | - | NOT RUN in CI until the MPU_CONTENT_DENYLIST_B64 secret is set |
 | SEC-GUARD | No credentials, owner drafts, artwork, backups in repo/logs/artifacts | `ci/guard_no_private.py`, artifact whitelist | runner | yes | yes (secret scan; owner paths allowed in a private repo) | - |
 | LIVE-SEC | Live RLS, Storage policies, MFA | - | mpu-qa | - | - | Codex |
 | DEVICE | Physical devices, Safari, Edge, visual sign-off | - | - | - | - | Owner UAT |

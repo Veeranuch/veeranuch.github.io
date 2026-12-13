@@ -130,6 +130,7 @@ jobs:
       R_GUARD: ${{ needs.guard.result }}
       R_DB: ${{ needs.database.result }}
       R_UI: ${{ needs.ui.result }}
+      DENYLIST_SUPPLIED: ${{ secrets.MPU_CONTENT_DENYLIST_B64 != '' }}
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }

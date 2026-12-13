@@ -53,6 +53,8 @@ def PD(r):
     return d
 def audit(a,eid,detail=None):ST['audit'].append(dict(id=len(ST['audit'])+1,at=now(),actor=UID,action=a,entity='records',entity_id=eid,detail=detail or {}))
 class H(http.server.SimpleHTTPRequestHandler):
+    # Python < 3.13 has no built-in MIME type for .mjs; browsers refuse ES modules (PDF.js) served as octet-stream
+    extensions_map={**http.server.SimpleHTTPRequestHandler.extensions_map,'.mjs':'text/javascript','.js':'text/javascript'}
     def log_message(s,*a):pass
     def send_json(s,code,obj):
         b=b'' if code==204 else json.dumps(obj).encode();s.send_response(code);s.send_header('Content-Type','application/json');s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b)

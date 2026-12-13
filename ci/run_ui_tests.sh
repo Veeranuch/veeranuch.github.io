@@ -19,7 +19,7 @@ cd test
 for t in $SUITES; do
   [ -f "$t.py" ] || { echo "SKIPPED $t (file absent)"; echo "$t SKIPPED" >> ../ci/_work/results/summary.txt; continue; }
   MPU_RESULTS="$R/ci/_work/results/${t}_${MPU_BROWSER}.json" timeout 1500 python3 "$t.py" > "$R/ci/_work/results/${t}_${MPU_BROWSER}.log" 2>&1
-  c=$?; echo "$t exit=$c" | tee -a ../ci/_work/results/summary.txt; [ $c -ne 0 ] && rc=1
+  c=$?; echo "$t exit=$c" | tee -a ../ci/_work/results/summary.txt; [ $c -ne 0 ] && { rc=1; echo "::group::LAST 60 LINES of failing suite $t ($MPU_BROWSER) - synthetic data only"; tail -60 "$R/ci/_work/results/${t}_${MPU_BROWSER}.log"; echo "::endgroup::"; }
 done
 [ "$MODE" = full-private ] && { timeout 600 python3 reconcile_artwork.py > "$R/ci/_work/results/reconcile_artwork.log" 2>&1 || rc=1; }
 exit $rc

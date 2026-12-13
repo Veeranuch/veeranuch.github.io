@@ -1,6 +1,7 @@
 """UAT-08 episode supporting documents (several PDFs per episode) through the structured episode_list engine. Mock + Chromium.
 Adapted from the Codex offline reference (it targeted the legacy text format; this targets episode_list[].docs and migration 018)."""
 import os,sys,json,shutil,re
+TMO=int(__import__('os').environ.get('MPU_TIMEOUT_MS','9000'))  # CI raises this for slower engines (WebKit on shared runners)
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));sys.argv=sys.argv[:1]
 import mock_supabase as M
 from playwright.sync_api import sync_playwright
@@ -43,7 +44,7 @@ def confirm(pg):
     pg.click('#dlgbtns [data-b="1"]');pg.wait_for_timeout(1500)
 BASE=len(M.ST['records'])
 with sync_playwright() as p:
-    b=getattr(p,os.environ.get('MPU_BROWSER','chromium')).launch();ctx=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True);pg=ctx.new_page();pg.set_default_timeout(9000)
+    b=getattr(p,os.environ.get('MPU_BROWSER','chromium')).launch();ctx=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True);pg=ctx.new_page();pg.set_default_timeout(TMO)
     if os.environ.get('CI'):
         pg.on('console',lambda m:print('DIAG console',m.type,m.text[:200]) if m.type in('error','warning') else None);pg.on('pageerror',lambda e:print('DIAG pageerror',str(e)[:200]));pg.on('requestfailed',lambda r:print('DIAG requestfailed',r.url[-60:],r.failure));pg.on('response',lambda r:print('DIAG response',r.status,r.url[-50:],r.headers.get('content-type')) if ('vendor' in r.url or r.status>=400) else None)
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
@@ -99,7 +100,7 @@ with sync_playwright() as p:
     chk('Episode publication publishes its public documents; the other episode and its Private document stay hidden',len(snap)==1 and snap[0]['docs']==ids1 and ids2[0] not in json.dumps(M.PD(A01())))
     chk('docs-public holds exactly the two published PDFs of episode 1',len(M.ST['storage']['docs-public'])==2)
     # public rendering + viewer, three widths
-    pub=b.new_context(viewport={'width':1280,'height':900});pp=pub.new_page();pp.set_default_timeout(9000)
+    pub=b.new_context(viewport={'width':1280,'height':900});pp=pub.new_page();pp.set_default_timeout(TMO)
     pp.goto(base+'/#/content/articles/six-work-personas');pp.wait_for_selector('.epc')
     chips=pp.locator('.epc a[href^="#/doc/"]')
     chk('Public card shows one "View document" chip per supporting document of the published episode',chips.count()==2 and pp.locator('.epc').count()==1)

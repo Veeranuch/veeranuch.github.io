@@ -1,5 +1,6 @@
 """UAT-08 Series episodes: mock (contract) + Chromium. Real handover content: 11 supplied artworks, titles, descriptions, only the confirmed LinkedIn URL."""
 import os,sys,json,shutil,re,zipfile,io
+TMO=int(__import__('os').environ.get('MPU_TIMEOUT_MS','9000'))  # CI raises this for slower engines (WebKit on shared runners)
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 sys.argv=sys.argv[:1]
 import mock_supabase as M

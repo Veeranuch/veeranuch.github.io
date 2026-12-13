@@ -107,6 +107,7 @@ jobs:
       - name: Build + run UI regression (desktop and 320/390/430 px mobile widths inside the suites)
         env:
           MPU_CONTENT_DENYLIST_B64: ${{ secrets.MPU_CONTENT_DENYLIST_B64 }}
+          MPU_TIMEOUT_MS: '30000'   # shared runners, WebKit in particular, are slower than a workstation
         run: bash ci/run_ui_tests.sh "$SUITE" ${{ matrix.browser }}
       - name: Upload results (JSON + text only; no screenshots, no downloads, no ZIPs)
         if: always()

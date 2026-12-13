@@ -2,6 +2,7 @@ import os,sys,json,shutil,re,zipfile,io
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 sys.argv=sys.argv[:1]
 import mock_supabase as M
+TMO=int(__import__('os').environ.get('MPU_TIMEOUT_MS','9000'))  # CI raises this for slower engines (WebKit on shared runners)
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__));SITE=os.path.join(HERE,'site_adm')
 shutil.rmtree(SITE,ignore_errors=True);os.makedirs(SITE)

@@ -1,6 +1,7 @@
 """CR-01 Shared Lifecycle & Deliverable Management for My Lab (Solutions, Challenges & Hackathons, Games & Simulations). Mock + Chromium.
 Runs the SAME scenario on every existing My Lab record (S01, S02, C01, C02, G01): the project engine reused, nothing project-specific."""
 import os,sys,json,shutil,re,hashlib
+TMO=int(__import__('os').environ.get('MPU_TIMEOUT_MS','9000'))  # CI raises this for slower engines (WebKit on shared runners)
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));sys.argv=sys.argv[:1]
 import mock_supabase as M
 from playwright.sync_api import sync_playwright
@@ -38,11 +39,11 @@ def confirm(pg,ms=1200):
     pg.click('#dlgbtns [data-b="1"]');pg.wait_for_timeout(ms)
 def save(pg):pg.click('[data-act=save]');pg.wait_for_timeout(900)
 with sync_playwright() as p:
-    b=getattr(p,os.environ.get('MPU_BROWSER','chromium')).launch();ctx=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True);pg=ctx.new_page();pg.set_default_timeout(9000)
+    b=getattr(p,os.environ.get('MPU_BROWSER','chromium')).launch();ctx=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True);pg=ctx.new_page();pg.set_default_timeout(TMO)
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     login(pg)
     chk('Five existing My Lab records are present and Draft (S01,S02,C01,C02,G01)',all(i in RECS and RECS[i]['status']=='draft' for i,_ in LAB) and len(RECS)==48)
-    pub=b.new_context(viewport={'width':1280,'height':900});pp=pub.new_page();pp.set_default_timeout(9000)
+    pub=b.new_context(viewport={'width':1280,'height':900});pp=pub.new_page();pp.set_default_timeout(TMO)
     for rid,coll in LAB:
         tag=f'[{rid}] '
         route=f'#/admin/{coll}/{rid.lower()}'
@@ -83,7 +84,7 @@ with sync_playwright() as p:
         pg.click('[data-act=pub-ed]');confirm(pg,1500)
         snap=M.PD(RECS[rid])
         chk(tag+'publishing the record publishes only public phase documents (phase names/descriptions kept)',RECS[rid]['status']=='published' and [x['name'] for x in snap['phases']]==['Review','Build'] and snap['phases'][0]['docs']==[ch] and snap['phases'][1]['docs']==[lk] and snap['phases'][0].get('desc')=='Look back' and mi not in json.dumps(snap))
-        pp.goto(base+'/#/lab/%s/%s'%(coll,RECS[rid]['slug']));pp.reload();pp.wait_for_selector('details.ph',timeout=9000)
+        pp.goto(base+'/#/lab/%s/%s'%(coll,RECS[rid]['slug']));pp.reload();pp.wait_for_selector('details.ph',timeout=TMO)
         pp.evaluate("document.querySelectorAll('details.ph').forEach(d=>d.open=true)");pp.wait_for_timeout(300);t=pp.inner_text('main')
         chk(tag+'public detail page: lifecycle panel in the approved layout, both phases, Charter + Demo site, no Minutes, no Draft badge',all(x in t.lower() for x in ('lifecycle','review','build','charter','demo site')) and 'minutes' not in t.lower() and 'draft' not in t.lower())
         pp.locator('details.ph summary').first.click()

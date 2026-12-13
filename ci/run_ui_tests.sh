@@ -15,6 +15,7 @@ else
   # private repository only: owner baseline + owner fixtures are present there (never in the public repository)
   SUITES="uat97_test uat_test uat96_test uat13_test flow_test flow_storage_test uat16_breadcrumb_test uat17_buttons_test ux01_gallery_test adm_readiness_test uat08_test uat08_pdf_test cr01_test rc2_profile_save_test"
 fi
+export MPU_TIMEOUT_MS="${MPU_TIMEOUT_MS:-9000}"
 cd test
 for t in $SUITES; do
   [ -f "$t.py" ] || { echo "SKIPPED $t (file absent)"; echo "$t SKIPPED" >> ../ci/_work/results/summary.txt; continue; }

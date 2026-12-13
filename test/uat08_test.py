@@ -187,7 +187,10 @@ with sync_playwright() as p:
     chk('backup ZIP carries all 11 artwork files (private masters)',sum(1 for n in z.namelist() if n.startswith('files/private/'))==11)
     A01()['data']['episode_list']=[];M.ST['published']={} if isinstance(M.ST.get('published'),dict) else M.ST.get('published')
     pg.goto(base+'/#/admin/backup');pg.wait_for_selector('#upbak');pg.set_input_files('#upbak',{'name':'ok.zip','mimeType':'application/zip','buffer':open(path,'rb').read()})
-    pg.wait_for_selector('#dlgbtns [data-b="1"]');pg.click('#dlgbtns [data-b="1"]');pg.wait_for_selector('text=Restored 48 record',timeout=15000)
+    try:pg.wait_for_selector('#dlgbtns [data-b="1"]',timeout=15000)
+    except Exception:
+        print('DIAG restore dialog never appeared; page text:',pg.inner_text('body')[-700:].replace('\n',' | '));raise
+    pg.click('#dlgbtns [data-b="1"]');pg.wait_for_selector('text=Restored 48 record',timeout=15000)
     chk('restore: episodes, order, statuses and the public snapshot are exactly as backed up',json.dumps(A01()['data'],sort_keys=True)==before['data'] and json.dumps(M.PD(A01()),sort_keys=True)==before['snap'])
     # ---- rollback via version history
     pg.evaluate("location.hash='#/admin/series/a01'");pg.wait_for_selector('#expanel')

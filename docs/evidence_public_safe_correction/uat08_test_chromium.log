@@ -1,0 +1,59 @@
+PASS UAT08-01 admin: series editor has the structured Episodes manager and keeps the previously accepted simple-link editor 
+PASS UAT08-01 11 episodes saved in the series record, in the supplied order 
+PASS UAT08-01 stable unique episode ids 
+PASS UAT08-01 episode numbers incl. Special preserved exactly (no invented numbering) 
+PASS UAT08-01 special flag set for the 5 special episodes 
+PASS UAT08-01 descriptions as supplied 
+PASS UAT08-01 only the owner-confirmed LinkedIn URL is stored (episode 11); 10 others have none 
+PASS UAT08-01 every episode has its own artwork document (11 distinct) 
+PASS UAT08-01 artwork stored byte-for-byte (size and sha256 equal the supplied files) 
+PASS UAT08-01 all supplied episodes are Draft 
+PASS UAT08-01 artwork stored private (not published) until the episode is published 
+PASS UAT08-01 the 48-record baseline is intact (episodes are child data, not new records) 
+PASS UAT08-01 http:// link refused 
+PASS UAT08-01 non-LinkedIn host refused 
+PASS UAT08-01 empty title refused 
+PASS UAT08-01 nothing invalid reached the database 
+PASS admin reorder persisted (e1 moved down, e3 moved up) 
+PASS admin order restored to the supplied order 
+PASS artwork replacement keeps the document id, stores a new version (new bytes) 
+PASS admin preview shows the episode card with the Draft notice 
+PASS admin add: a 12th episode is saved 
+PASS admin delete: the throw-away episode is gone, the 11 others are unchanged 
+PASS persistence after sign-out and sign-in: 11 episodes, order, titles, artwork thumbnails 
+PASS A01 baseline overview empty before entry (no owner data overwritten) 
+PASS UAT08-03 publishing the parent Series with every episode Draft exposes no episode 
+PASS UAT08-02 public Series page with no published episodes shows no Episodes section (empty sections hidden) 
+PASS UAT08-03 three episodes published independently, eight remain Draft 
+PASS UAT08-03 snapshot holds exactly the three published episodes in display order 
+PASS UAT08-03 snapshot episode fields are the allow-list only (no status, note) 
+PASS UAT08-03 only the three published artworks are public (Storage docs-public) 
+PASS UAT08-03 published artwork reachable publicly; Draft artwork is not 
+PASS UAT08-03 Draft artwork in the private bucket is refused to anonymous callers 
+PASS UAT08-03 anonymous REST snapshot contains none of the 8 Draft titles, their ids, or any LinkedIn URL except the confirmed one 
+PASS UAT08-03 anonymous document view lists only the three published artworks 
+PASS UAT08-02 public page lists exactly the three published episodes 
+PASS UAT08-02 order, number, title, description visible; no Draft episode text 
+PASS UAT08-02 Read on LinkedIn only where a confirmed URL exists (episode 11) 
+PASS UAT08-02 vertical list: cards stack top-to-bottom with the same left edge 
+PASS UAT08-02 artwork loaded and shown uncropped: displayed aspect ratio equals the original (<=1%), object-fit contain 
+PASS UAT08-02 desktop: no horizontal overflow 
+PASS UAT08-02 full-image view opens the whole image (not cropped) 
+PASS UAT08-02 series overview still rendered above the episode list 
+PASS UAT08-02 no Draft badge, no admin controls on the public page 
+PASS UAT08-02 mobile 320px: cards are single-column, no overflow, artwork uncropped 
+PASS UAT08-02 mobile 390px: cards are single-column, no overflow, artwork uncropped 
+PASS UAT08-02 mobile 430px: cards are single-column, no overflow, artwork uncropped 
+PASS UAT08-03 unpublish: episode gone from the snapshot at once, others unchanged 
+PASS UAT08-03 unpublish removes the public artwork copy (404) and unpublishes the artwork document 
+PASS UAT08-03 public page shows two episodes after unpublish 
+PASS UAT08-03 reclassified/unpublished artwork disappears from the public snapshot immediately 
+PASS UAT08-03 unpublishing the parent Series removes the whole snapshot including episodes 
+PASS UAT08-03 episode draft flags survive the parent unpublish (state preserved) 
+PASS UAT08-03 re-publishing the parent exposes only the two Published episodes (never a Draft one) 
+PASS backup ZIP carries the episode list with ids, statuses, order 
+PASS backup ZIP carries all 11 artwork files (private masters) 
+PASS restore: episodes, order, statuses and the public snapshot are exactly as backed up 
+PASS no page errors 
+
+57 checks, 0 failed 

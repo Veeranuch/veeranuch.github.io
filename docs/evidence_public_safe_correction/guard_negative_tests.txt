@@ -1,0 +1,26 @@
+# guard negative tests (each must exit 1; control exit 0)
+## n1
+GUARD FAIL embedded owner content (1448 denylist match(es)) base/MPU_Prototype_V4_8_1.html
+GUARD FAIL html without the synthetic-base marker base/MPU_Prototype_V4_8_1.html
+guard: 2 finding(s)
+exit=1
+## n2
+GUARD FAIL embedded owner content (2 denylist match(es)) README_WP2.md
+guard: 1 finding(s)
+exit=1
+## n3
+GUARD FAIL e-mail address outside example domains test/cr01_test.py
+GUARD FAIL embedded owner content (1 denylist match(es)) test/cr01_test.py
+guard: 2 finding(s)
+exit=1
+## n4
+GUARD FAIL html without the synthetic-base marker MPU_Prototype_V4_9_staging.html
+guard: 1 finding(s)
+exit=1
+## n5
+GUARD FAIL DATA block holds non-synthetic names/titles base/MPU_Prototype_V4_8_1.html
+guard: 1 finding(s)
+exit=1
+## n0
+guard: 0 finding(s)
+exit=0

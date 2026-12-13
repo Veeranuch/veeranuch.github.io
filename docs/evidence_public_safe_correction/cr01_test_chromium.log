@@ -1,0 +1,143 @@
+PASS Five existing My Lab records are present and Draft (S01,S02,C01,C02,G01) 
+PASS [S01] editor shows the shared Lifecycle & Deliverables panel (same engine as Projects) 
+PASS [S01] no mandatory template: no phase pre-created, nothing invented 
+PASS [S01] phases added, renamed, reordered and deleted (own names + descriptions) 
+PASS [S01] multiple PDFs in one phase + an external HTTPS link in another; http:// link refused 
+PASS [S01] persistence after reload (names, descriptions, order, documents) 
+PASS [S01] PDF preview opens (no download/print control) 
+PASS [S01] replacement keeps the phase link and stores version 2 
+PASS [S01] Charter + link published; Minutes stays Draft/Private 
+PASS [S01] publishing the record publishes only public phase documents (phase names/descriptions kept) 
+PASS [S01] public detail page: lifecycle panel in the approved layout, both phases, Charter + Demo site, no Minutes, no Draft badge 
+PASS [S01] external link opens in a new tab, noopener 
+PASS [S01] public 390px no horizontal overflow 
+PASS [S01] public 320px no horizontal overflow 
+PASS [S01] unpublishing a link removes it (and its phase) from the public snapshot at once 
+PASS [S01] second version published with the renamed phase 
+PASS [S01] rollback to v1 restores the original phase name publicly; history kept 
+PASS [S01] removing a file deletes it and its phase link 
+PASS [S01] record text fields untouched by the lifecycle work 
+PASS [S02] editor shows the shared Lifecycle & Deliverables panel (same engine as Projects) 
+PASS [S02] no mandatory template: no phase pre-created, nothing invented 
+PASS [S02] phases added, renamed, reordered and deleted (own names + descriptions) 
+PASS [S02] multiple PDFs in one phase + an external HTTPS link in another; http:// link refused 
+PASS [S02] persistence after reload (names, descriptions, order, documents) 
+PASS [S02] PDF preview opens (no download/print control) 
+PASS [S02] replacement keeps the phase link and stores version 2 
+PASS [S02] Charter + link published; Minutes stays Draft/Private 
+PASS [S02] publishing the record publishes only public phase documents (phase names/descriptions kept) 
+PASS [S02] public detail page: lifecycle panel in the approved layout, both phases, Charter + Demo site, no Minutes, no Draft badge 
+PASS [S02] external link opens in a new tab, noopener 
+PASS [S02] public 390px no horizontal overflow 
+PASS [S02] public 320px no horizontal overflow 
+PASS [S02] unpublishing a link removes it (and its phase) from the public snapshot at once 
+PASS [S02] second version published with the renamed phase 
+PASS [S02] rollback to v1 restores the original phase name publicly; history kept 
+PASS [S02] removing a file deletes it and its phase link 
+PASS [S02] record text fields untouched by the lifecycle work 
+PASS [C01] editor shows the shared Lifecycle & Deliverables panel (same engine as Projects) 
+PASS [C01] no mandatory template: no phase pre-created, nothing invented 
+PASS [C01] phases added, renamed, reordered and deleted (own names + descriptions) 
+PASS [C01] multiple PDFs in one phase + an external HTTPS link in another; http:// link refused 
+PASS [C01] persistence after reload (names, descriptions, order, documents) 
+PASS [C01] PDF preview opens (no download/print control) 
+PASS [C01] replacement keeps the phase link and stores version 2 
+PASS [C01] Charter + link published; Minutes stays Draft/Private 
+PASS [C01] publishing the record publishes only public phase documents (phase names/descriptions kept) 
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 45354)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/http/server.py", line 746, in send_head
+    f = open(path, 'rb')
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/v1/MPU_QA_public_safe_source/test/site_cr01/assets-optimized/mpu-logo.png'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/server.py", line 687, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/tmp/v1/MPU_QA_public_safe_source/test/mock_supabase.py", line 64, in do_GET
+    def do_GET(s):s.route('GET')
+                  ~~~~~~~^^^^^^^
+  File "/tmp/v1/MPU_QA_public_safe_source/test/mock_supabase.py", line 113, in route
+    if m=='GET':return http.server.SimpleHTTPRequestHandler.do_GET(s)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/http/server.py", line 691, in do_GET
+    f = self.send_head()
+  File "/usr/local/lib/python3.13/http/server.py", line 748, in send_head
+    self.send_error(HTTPStatus.NOT_FOUND, "File not found")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/server.py", line 506, in send_error
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+PASS [C01] public detail page: lifecycle panel in the approved layout, both phases, Charter + Demo site, no Minutes, no Draft badge 
+PASS [C01] external link opens in a new tab, noopener 
+PASS [C01] public 390px no horizontal overflow 
+PASS [C01] public 320px no horizontal overflow 
+PASS [C01] unpublishing a link removes it (and its phase) from the public snapshot at once 
+PASS [C01] second version published with the renamed phase 
+PASS [C01] rollback to v1 restores the original phase name publicly; history kept 
+PASS [C01] removing a file deletes it and its phase link 
+PASS [C01] record text fields untouched by the lifecycle work 
+PASS [C02] editor shows the shared Lifecycle & Deliverables panel (same engine as Projects) 
+PASS [C02] no mandatory template: no phase pre-created, nothing invented 
+PASS [C02] phases added, renamed, reordered and deleted (own names + descriptions) 
+PASS [C02] multiple PDFs in one phase + an external HTTPS link in another; http:// link refused 
+PASS [C02] persistence after reload (names, descriptions, order, documents) 
+PASS [C02] PDF preview opens (no download/print control) 
+PASS [C02] replacement keeps the phase link and stores version 2 
+PASS [C02] Charter + link published; Minutes stays Draft/Private 
+PASS [C02] publishing the record publishes only public phase documents (phase names/descriptions kept) 
+PASS [C02] public detail page: lifecycle panel in the approved layout, both phases, Charter + Demo site, no Minutes, no Draft badge 
+PASS [C02] external link opens in a new tab, noopener 
+PASS [C02] public 390px no horizontal overflow 
+PASS [C02] public 320px no horizontal overflow 
+PASS [C02] unpublishing a link removes it (and its phase) from the public snapshot at once 
+PASS [C02] second version published with the renamed phase 
+PASS [C02] rollback to v1 restores the original phase name publicly; history kept 
+PASS [C02] removing a file deletes it and its phase link 
+PASS [C02] record text fields untouched by the lifecycle work 
+PASS [G01] editor shows the shared Lifecycle & Deliverables panel (same engine as Projects) 
+PASS [G01] no mandatory template: no phase pre-created, nothing invented 
+PASS [G01] phases added, renamed, reordered and deleted (own names + descriptions) 
+PASS [G01] multiple PDFs in one phase + an external HTTPS link in another; http:// link refused 
+PASS [G01] persistence after reload (names, descriptions, order, documents) 
+PASS [G01] PDF preview opens (no download/print control) 
+PASS [G01] replacement keeps the phase link and stores version 2 
+PASS [G01] Charter + link published; Minutes stays Draft/Private 
+PASS [G01] publishing the record publishes only public phase documents (phase names/descriptions kept) 
+PASS [G01] public detail page: lifecycle panel in the approved layout, both phases, Charter + Demo site, no Minutes, no Draft badge 
+PASS [G01] external link opens in a new tab, noopener 
+PASS [G01] public 390px no horizontal overflow 
+PASS [G01] public 320px no horizontal overflow 
+PASS [G01] unpublishing a link removes it (and its phase) from the public snapshot at once 
+PASS [G01] second version published with the renamed phase 
+PASS [G01] rollback to v1 restores the original phase name publicly; history kept 
+PASS [G01] removing a file deletes it and its phase link 
+PASS [G01] record text fields untouched by the lifecycle work 
+PASS Backup/restore returns phases, documents and public snapshots of all five records 
+PASS 48-record baseline intact; no top-level record added 
+PASS No page errors 
+
+94 checks, 0 failed 

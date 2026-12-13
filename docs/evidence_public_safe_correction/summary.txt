@@ -1,0 +1,5 @@
+uat08_test exit=0
+uat08_pdf_test exit=0
+cr01_test exit=0
+adm_readiness_test exit=0
+rc2_profile_save_test exit=0

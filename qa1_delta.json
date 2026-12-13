@@ -1,0 +1,233 @@
+{
+"source": "Codex V4.9.11 QA.1 runtime HTML (sha256 a85dd4e0...) + RC2 fixes: Profile singleton save (status/ver from target), footer label RC2",
+"hunks": [
+{
+"id": "L402",
+"old": [
+" return `${bgHTML}<header class=\"top\"><div class=\"bar\">${logoHTML}<p class=\"roomname\" id=\"roomname\">${esc((ROOMS.find(r=>r.k===room)||{}).t||cr[cr.length-1][0])}</p><nav class=\"nav\" aria-label=\"Portfolio rooms\">${nav}</nav><a class=\"pill\" href=\"#/gallery\">‹ Gallery</a>${qaHTML()}</div></header>${modeBar()}<main id=\"main\" tabindex=\"-1\" class=\"page\"><div class=\"crumbs\">${bc}</div>${body}</main><footer class=\"foot\">${ADMIN.in?'MPU V4.9.9 staging build · owner view · images: '+(IMGSET==='optimized'?'optimized copies':'original files')+' · <a href=\"#/review\">Register</a>':'© My Professional Universe'}</footer>`;"
+],
+"new": [
+" return `${bgHTML}<header class=\"top\"><div class=\"bar\">${logoHTML}<p class=\"roomname\" id=\"roomname\">${esc((ROOMS.find(r=>r.k===room)||{}).t||cr[cr.length-1][0])}</p><nav class=\"nav\" aria-label=\"Portfolio rooms\">${nav}</nav><a class=\"pill\" href=\"#/gallery\">‹ Gallery</a>${qaHTML()}</div></header>${modeBar()}<main id=\"main\" tabindex=\"-1\" class=\"page\"><div class=\"crumbs\">${bc}</div>${body}</main><footer class=\"foot\">${ADMIN.in?'MPU V4.9.11 RC2 · owner view · images: '+(IMGSET==='optimized'?'optimized copies':'original files')+' · <a href=\"#/review\">Register</a>':'© My Professional Universe'}</footer>`;"
+]
+},
+{
+"id": "L680",
+"old": [
+" const fl=ADMIN.flash;ADMIN.flash='';const free=Object.values(DOCS).filter(x=>!(d.docs||[]).includes(x.id));"
+],
+"new": [
+" const fl=ADMIN.flash;ADMIN.flash='';const free=Object.values(DOCS).filter(x=>!(d.docs||[]).includes(x.id)&&(c!=='series'||(!epList(d).some(e=>e.art===x.id||(e.docs||[]).includes(x.id))&&x.kind!=='link')));"
+]
+},
+{
+"id": "L689",
+"old": [
+" <div class=\"panel\"><h2>Documents &amp; images</h2>${artLine(c,rec,d)}<p style=\"font-size:13.5px;color:var(--mute)\">Uploaded files join the library immediately; linking is saved with the record. PDF up to 20 MB; PNG, JPG or WebP up to 10 MB. Checked by file content, not only by name. Production must repeat every check on the server.</p>"
+],
+"new": [
+" <div class=\"panel\"><h2>${c==='series'?'Series cover &amp; series files':'Documents &amp; images'}</h2>${artLine(c,rec,d)}<p style=\"font-size:13.5px;color:var(--mute)\">Uploaded files join the library immediately; linking is saved with the record. PDF up to 20 MB; PNG, JPG or WebP up to 10 MB. Checked by file content, not only by name. Production must repeat every check on the server.</p>"
+]
+},
+{
+"id": "L692",
+"old": [
+" ${free.length?`<div class=\"fld\"><label for=\"lnk\">Link an existing library file</label><div class=\"row\" style=\"margin:0\"><select id=\"lnk\">${free.map(x=>`<option value=\"${x.id}\">${esc(x.name)}</option>`).join('')}</select><button class=\"chip\" data-act=\"doc-link\">Link</button></div></div>`:''}"
+],
+"new": [
+" <div class=\"fld\"><label for=\"lnk\">Link an existing library file</label><div class=\"row\" style=\"margin:0\"><select id=\"lnk\"${free.length?'':' disabled'}><option value=\"\" selected disabled>Select an existing library file</option>${free.map(x=>`<option value=\"${x.id}\">${esc(x.name)}</option>`).join('')}</select><button class=\"chip\" data-act=\"doc-link\" disabled>Link</button></div></div>"
+]
+},
+{
+"id": "L706",
+"old": [
+"function saveEd(silent){const E=ADMIN.edit;if(!E)return false;const er=validate(E.c,E.data,E.id);ADMIN.errors=er;if(er.length){if(!silent)render();return false}",
+" const S=SCHEMA[E.c];let r;E.data.title=E.data.title.trim();",
+" if(S.singleton){r=PROFILE;Object.assign(r,E.data,{status:r.status,ver:r.ver})}",
+" else if(!E.id){const R=STORE[E.c];const n=R.reduce((m,x)=>Math.max(m,parseInt(x.id.slice(1))||0),0)+1;const id=S.prefix+String(n).padStart(2,'0');let sl=E.c==='projects'?id.toLowerCase():slug(E.data.title)||id.toLowerCase();if(R.some(x=>x.slug===sl))sl+='-'+n;r=Object.assign(blank({}),E.data,{id,slug:sl,status:'draft'});R.push(r);E.id=id;E.key='#/admin/'+E.c+'/'+id.toLowerCase()}",
+" else{r=allRecs(E.c).find(x=>x.id===E.id);const was=r.status;Object.assign(r,E.data,{id:r.id,slug:r.slug,status:r.status,ver:r.ver})}"
+],
+"new": [
+"async function saveEd(silent){",
+" const E=ADMIN.edit;if(!E||E.saving)return false;",
+" ADMIN.flash='';document.querySelector('#aerr .okmsg')?.remove();",
+" if(E.uploading){MB.stat('Wait for the upload to finish before saving.',true);return false}",
+" const er=validate(E.c,E.data,E.id);ADMIN.errors=er;if(er.length){if(!silent)render();return false}",
+" const S=SCHEMA[E.c];let r,target;E.data.title=E.data.title.trim();",
+" if(S.singleton){target=PROFILE;r=Object.assign({},target,E.data,{status:target.status,ver:target.ver})}",
+" else if(!E.id){const R=STORE[E.c];const n=R.reduce((m,x)=>Math.max(m,parseInt(x.id.slice(1))||0),0)+1;const id=S.prefix+String(n).padStart(2,'0');let sl=E.c==='projects'?id.toLowerCase():slug(E.data.title)||id.toLowerCase();if(R.some(x=>x.slug===sl))sl+='-'+n;r=Object.assign(blank({}),E.data,{id,slug:sl,status:'draft'});}",
+" else{r=allRecs(E.c).find(x=>x.id===E.id);target=r;r=Object.assign({},target,E.data,{id:r.id,slug:r.slug,status:r.status,ver:r.ver})}"
+]
+},
+{
+"id": "L712",
+"old": [
+" r.updated=nowS();E.data=snapR(r);E.dirty=false;alog(`Saved ${S.single.toLowerCase()} “${r.title}”`);ADMIN.msgs=[];ADMIN.errors=[];ADMIN.flash='Saved'+(r.pending?' as a new draft version. The published version stays live until you publish it.':r.status==='draft'?' as draft.':'.');MB.afterSave(E.c,r);return r}"
+],
+"new": [
+" r.updated=nowS();",
+" E.saving=true;const pane=document.getElementById('aerr')?.parentElement;",
+" if(pane)pane.inert=true;",
+" try{if(MB.on)await MB.persist(E.c,r,!target,E)}",
+" catch(e){E.dirty=true;return false}",
+" finally{E.saving=false;if(pane)pane.inert=false}",
+" if(target)Object.assign(target,r);else STORE[E.c].push(r);",
+" if(ADMIN.edit!==E)return false;",
+" if(!target){E.id=r.id;E.key='#/admin/'+E.c+'/'+r.id.toLowerCase()}",
+" E.data=snapR(r);E.dirty=false;alog(`Saved ${S.single.toLowerCase()} “${r.title}”`);ADMIN.msgs=[];ADMIN.errors=[];ADMIN.flash='Saved'+(r.pending?' as a new draft version. The published version stays live until you publish it.':r.status==='draft'?' as draft.':'.');return r}"
+]
+},
+{
+"id": "L918",
+"old": [
+" M.fail=(label,e)=>{const exp=e&&(e.status===401||e.status===403);M.stat('NOT SAVED: '+label+' failed ('+(e&&e.message||e)+')',true);",
+"  openDlg('Could not complete: '+esc(label),`<div class=\"errmsg\">${esc(e&&e.message||String(e))}</div><p>${exp?'Your session may have expired or lacks permission. Sign out and sign in again with your authenticator code.':'Nothing was changed on the server for this step. Your edits are still in this tab; try again.'}</p>`,[{label:'Close'}])};"
+],
+"new": [
+" M.fail=(label,e)=>{ADMIN.flash='';document.querySelector('#aerr .okmsg')?.remove();const exp=e&&(e.status===401||e.status===403);M.stat('NOT SAVED: '+label+' failed ('+(e&&e.message||e)+')',true);",
+"  openDlg('Could not complete: '+esc(label),`<div class=\"errmsg\">${esc(e&&e.message||String(e))}</div><p>${exp?'Your session may have expired or lacks permission. Sign out and sign in again with your authenticator code.':'The operation could not be confirmed. Check the record before retrying.'}</p>`,[{label:'Close'}])};"
+]
+},
+{
+"id": "L923",
+"old": [],
+"new": [
+" // Never infer an update target from a generated ID. Confirm writes before committing UI state.",
+" const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);",
+" M.persist=(c,r,creating,editor)=>M.job('Saving “'+r.title+'”',async()=>{",
+"   const kind=KIND[c]||c, data=dataOf(r), prefix=SCHEMA[c].prefix;",
+"   const read=async id=>(await P.rest('GET','records?select=*&id=eq.'+encodeURIComponent(id)))[0];",
+"   const matches=row=>row&&row.kind===kind&&row.slug===r.slug&&canonical(row.data)===canonical(data);",
+"   if(c==='series'&&[...(r.docs||[]),...epList(r).flatMap(e=>[e.art,...(e.docs||[])]).filter(Boolean)].some(id=>!DOCS[id]||(!DOCS[id].sp&&DOCS[id].kind!=='link')))throw Error('Wait for file storage to finish before saving.');",
+"   if(!creating){",
+"     const row=await read(r.id);",
+"     if(!row||row.kind!==kind)throw Error('The original record is unavailable. Reload before editing.');",
+"     if(!matches(row)){",
+"       if(c==='series'&&canonical(row.data.episode_list)!==canonical(STORE.series.find(x=>x.id===r.id)?.episode_list))throw Error('Episodes changed on the server. Reload before editing.');",
+"       await P.rest('PATCH','records?id=eq.'+encodeURIComponent(r.id),{data,slug:r.slug},'return=minimal');",
+"     }",
+"   }else{",
+"     for(let tryNo=0;tryNo<5;tryNo++){",
+"       const rows=await P.rest('GET','records?select=id,kind,slug,data');",
+"       const same=rows.find(x=>x.kind===kind&&String(x.data.title||'').trim().toLowerCase()===r.title.toLowerCase());",
+"       if(same&&!['education','career'].includes(c)){",
+"         if(editor.pendingInsert===same.id&&same.slug===editor.pendingSlug&&canonical(same.data)===canonical(data)){",
+"           r.id=same.id;r.slug=same.slug;break",
+"         }",
+"         throw Error('A record with this title already exists. Open the existing record to continue.');",
+"       }",
+"       const used=new Set(rows.map(x=>x.id));",
+"       let n=1+Math.max(0,...rows.filter(x=>x.id.startsWith(prefix)&&/^[0-9]+$/.test(x.id.slice(prefix.length))).map(x=>Number(x.id.slice(prefix.length))));while(used.has(prefix+String(n).padStart(2,'0')))n++;",
+"       if(n>999)throw Error('No record IDs available.');",
+"       r.id=prefix+String(n).padStart(2,'0');",
+"       const base=c==='projects'?r.id.toLowerCase():slug(r.title)||r.id.toLowerCase();",
+"       r.slug=base;let j=n;while(rows.some(x=>x.kind===kind&&x.slug===r.slug))r.slug=base+'-'+j++;",
+"       editor.pendingInsert=r.id;editor.pendingSlug=r.slug;",
+"       try{await P.rest('POST','records',{id:r.id,kind,slug:r.slug,status:'draft',data},'return=minimal');break}",
+"       catch(err){",
+"         if(err.code==='23505'||err.status===409){editor.pendingInsert=null;if(tryNo<4)continue}",
+"         if(!matches(await read(r.id)))throw err;break",
+"       }",
+"     }",
+"   }",
+"   if(!matches(await read(r.id)))throw Error('Server did not confirm the saved details. Check the record and retry.');",
+"   M.known.add(r.id);",
+" });"
+],
+"after": " M.run=(label,srv,loc)=>{if(!M.on){loc();return}srv().then(()=>loc()).catch(()=>{})};"
+},
+{
+"id": "L1195",
+"old": [
+" save(){const r=saveEd();if(r){if(location.hash!==ADMIN.edit.key)location.hash=ADMIN.edit.key;else render()}},",
+" 'save-preview'(){const r=saveEd();if(r)ACT['preview-rec']({dataset:{c:ADMIN.edit.c,id:r.id}})},"
+],
+"new": [
+" async save(){const r=await saveEd();if(r){if(location.hash!==ADMIN.edit.key)location.hash=ADMIN.edit.key;else render()}},",
+" 'save-preview':async function(){const r=await saveEd();if(r)ACT['preview-rec']({dataset:{c:ADMIN.edit.c,id:r.id}})},"
+]
+},
+{
+"id": "L1199",
+"old": [
+" 'pub-ed'(){const E=ADMIN.edit;if(E.dirty){const r=saveEd();if(!r)return}doPublish(E.c,E.id)},"
+],
+"new": [
+" 'pub-ed':async function(){const E=ADMIN.edit;if(E.saving)return;if(E.dirty){const r=await saveEd();if(!r)return}doPublish(E.c,E.id)},"
+]
+},
+{
+"id": "L1203",
+"old": [
+" 'doc-link'(){const E=ADMIN.edit,v=document.getElementById('lnk').value;if(v&&!E.data.docs.includes(v)){E.data.docs.push(v);if(DOCS[v].kind==='image'&&!E.data.image)E.data.image=v;E.dirty=true}render()},"
+],
+"new": [
+" 'doc-link'(){const E=ADMIN.edit,v=document.getElementById('lnk').value;if(v&&DOCS[v]&&!E.data.docs.includes(v)){E.data.docs.push(v);if(DOCS[v].kind==='image'&&!E.data.image)E.data.image=v;E.dirty=true}render()},"
+]
+},
+{
+"id": "L1259",
+"old": [
+"document.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.up&&t.files&&t.files.length)handleUpload(t);else if(ds.bak&&t.files&&t.files[0]){if(MB.on)MB.restoreFile(t);else restoreBackup(t)}else if(ds.imp&&t.files&&t.files[0])importPreview(t);"
+],
+"new": [
+"document.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(t.id==='lnk'){",
+" const btn=document.querySelector('[data-act=\"doc-link\"]');",
+" if(btn)btn.disabled=!t.value||!DOCS[t.value]||ADMIN.edit.data.docs.includes(t.value);",
+" return}",
+" if(ds.up&&t.files&&t.files.length){const E=ADMIN.edit;if(E)E.uploading=(E.uploading||0)+1;handleUpload(t).finally(()=>{if(E)E.uploading--})}else if(ds.bak&&t.files&&t.files[0]){if(MB.on)MB.restoreFile(t);else restoreBackup(t)}else if(ds.imp&&t.files&&t.files[0])importPreview(t);"
+]
+},
+{
+"id": "L1455",
+"old": [
+"  const free=lib.filter(x=>!(e.docs||[]).includes(x.id)&&x.id!==e.art);"
+],
+"new": [
+"  const free=lib.filter(x=>x.kind==='pdf'&&!(e.docs||[]).includes(x.id)&&x.id!==d.image);"
+]
+},
+{
+"id": "L1459",
+"old": [
+"   <div class=\"fld\"><label>Episode number or label</label><input data-xno=\"${esc(e.id)}\" type=\"text\" maxlength=\"40\" placeholder=\"EP01 or Special EP01\" value=\"${esc(e.no||'')}\"> <label class=\"chk\"><input type=\"checkbox\" data-xsp=\"${esc(e.id)}\"${e.special?' checked':''}> Special episode</label></div>",
+"   <div class=\"fld\"><label>Episode title <span class=\"req\">required</span></label><input data-xt=\"${esc(e.id)}\" type=\"text\" maxlength=\"200\" value=\"${esc(e.title||'')}\"></div>",
+"   <div class=\"fld\"><label>Short description</label><textarea data-xd=\"${esc(e.id)}\" rows=\"2\" maxlength=\"600\">${esc(e.desc||'')}</textarea></div>",
+"   <div class=\"fld\"><label>LinkedIn link (https, add only when confirmed)</label><input data-xu=\"${esc(e.id)}\" type=\"url\" placeholder=\"https://www.linkedin.com/… or https://lnkd.in/…\" value=\"${esc(e.url||'')}\"></div>"
+],
+"new": [
+"   <div class=\"fld\"><label>Episode number or label</label><input aria-label=\"Episode number or label\" data-xno=\"${esc(e.id)}\" type=\"text\" maxlength=\"40\" placeholder=\"EP01 or Special EP01\" value=\"${esc(e.no||'')}\"> <label class=\"chk\"><input type=\"checkbox\" data-xsp=\"${esc(e.id)}\"${e.special?' checked':''}> Special episode</label></div>",
+"   <div class=\"fld\"><label>Episode title <span class=\"req\">required</span></label><input aria-label=\"Episode title\" data-xt=\"${esc(e.id)}\" type=\"text\" maxlength=\"200\" value=\"${esc(e.title||'')}\"></div>",
+"   <div class=\"fld\"><label>Short description</label><textarea aria-label=\"Short description\" data-xd=\"${esc(e.id)}\" rows=\"2\" maxlength=\"600\">${esc(e.desc||'')}</textarea></div>",
+"   <div class=\"fld\"><label>LinkedIn link (https, add only when confirmed)</label><input aria-label=\"LinkedIn URL\" data-xu=\"${esc(e.id)}\" type=\"url\" placeholder=\"https://www.linkedin.com/… or https://lnkd.in/…\" value=\"${esc(e.url||'')}\"></div>"
+]
+},
+{
+"id": "L1465",
+"old": [
+"    <div class=\"row\" style=\"margin:0\"><label class=\"chip\">Upload document<input type=\"file\" hidden data-up=\"ep-doc:${esc(e.id)}\" accept=\".pdf,.png,.jpg,.jpeg,.webp\"></label>${free.length?`<select data-xdl=\"${esc(e.id)}\" aria-label=\"Attach an existing library file\"><option value=\"\">Attach from library…</option>${free.map(x=>`<option value=\"${x.id}\">${esc(x.name)}</option>`).join('')}</select>`:''}</div></div></div>`};"
+],
+"new": [
+"    <div class=\"row\" style=\"margin:0\"><label class=\"chip\">Upload document<input type=\"file\" hidden data-up=\"ep-doc:${esc(e.id)}\" accept=\".pdf,.png,.jpg,.jpeg,.webp\"></label>${free.length?`<select data-xdl=\"${esc(e.id)}\" aria-label=\"Episode ${i+1} existing PDF\"><option value=\"\" selected disabled>Select an existing library file</option>${free.map(x=>`<option value=\"${x.id}\">${esc(x.name)}</option>`).join('')}</select><button type=\"button\" class=\"chip\" data-act=\"ex-link\" data-eid=\"${esc(e.id)}\" disabled>Link</button>`:''}</div></div></div>`};"
+]
+},
+{
+"id": "L1474",
+"old": [
+" if(s.xdl!==undefined&&t.value){const ep=epById(s.xdl);if(ep&&DOCS[t.value]){ep.docs=ep.docs||[];ep.docs.push(t.value);epDirty();render()}}});"
+],
+"new": [
+" if(s.xdl!==undefined){const b=t.parentElement.querySelector('[data-act=\"ex-link\"]');if(b)b.disabled=!t.value||DOCS[t.value]?.kind!=='pdf'}});"
+]
+},
+{
+"id": "L1480",
+"old": [],
+"new": [
+" 'ex-link'(b){const ep=epById(b.dataset.eid),id=b.parentElement.querySelector('[data-xdl]').value;",
+" if(!ep||!id||DOCS[id]?.kind!=='pdf'||(ep.docs||[]).includes(id))return;",
+" (ep.docs||=[]).push(id);epDirty();render()},"
+],
+"after": "function epActs(){return {"
+}
+]
+}

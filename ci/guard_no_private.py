@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Fails the job when the checkout or the CI output contains material that must never be public:
+credentials, keys, tokens, owner drafts / private evidence, DB backups, owner artwork, OWNER CONTENT EMBEDDED IN TEXT FILES AND GENERATED HTML.
+Prints only file names / counts, never contents.
+Usage: guard_no_private.py ROOT [public-safe|full-private]
+ * paths and secrets : forbidden file names, secret-like strings, zip archives
+ * owner content     : the out-of-repo denylist holds only truncated SHA-256 hashes of normalised owner phrases/names (no readable text).
+                       Every text file (source, SQL, JSON, MD, HTML incl. generated build output and CI logs) is hashed word-by-word and compared.
+ * synthetic base    : in public-safe mode base/MPU_Prototype_V4_8_1.html and every built MPU_Prototype_V4_9*.html must carry the synthetic marker and a DATA block whose names/titles are all 'Synthetic ...'
+ * e-mail addresses  : anything outside example.test / example.com / example.org is a finding"""
+import os,re,sys,json,hashlib
+ROOT=sys.argv[1] if len(sys.argv)>1 else '.'
+FULL=len(sys.argv)>2 and sys.argv[2]=='full-private'   # private repo: owner fixtures allowed, credentials/keys/backups still forbidden
+BAD_PATH=re.compile(r'(^|/)(private_evidence|owner_[^/]*|MPU_C02_Draft\.json|MPU_Admin_Baseline_48\.csv|uat08_handover|qa_private|\.env[^/]*|.*\.pem|.*\.key|mpu-config\.js)$|backup[^/]*\.zip$|\.sql\.gz$|\.dump$',re.I)
+OWNER_OK=re.compile(r'(private_evidence|owner_[^/]*|MPU_C02_Draft\.json|MPU_Admin_Baseline_48\.csv|uat08_handover|qa_private)',re.I)
+SECRET=re.compile(rb'(eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|sb_secret_[A-Za-z0-9_-]{10,}|sbp_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|postgres(ql)?://[^\s:@/]+:[^\s@/]+@)')
+EMAIL=re.compile(r'[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}')
+EMAIL_OK=re.compile(r'@(example\.(test|com|org)|users\.noreply\.github\.com)$|^(git|npm)@|@(?:[0-9.]+|\d+)$')
+ALLOW_SECRET_FILES={'ci/guard_no_private.py','mock_supabase.py'}
+TEXT_EXT=('.html','.htm','.js','.mjs','.py','.sql','.md','.txt','.json','.csv','.yml','.yaml','.sh','.log')
+SKIP_CONTENT=('the out-of-repo denylist','ci/guard_no_private.py')
+SKIP_DIRS={'.git','node_modules','__pycache__'}
+def norm(t):return re.findall(r'[a-z0-9]+',t.lower())
+def H(ws):return hashlib.sha256(' '.join(ws).encode()).hexdigest()[:20]
+def load_deny():
+    # The owner-phrase hashes are NOT stored in the public repository. They are supplied at run time:
+    #   MPU_CONTENT_DENYLIST_FILE=<path>  (local/private runs)   or   MPU_CONTENT_DENYLIST_B64=<base64 json>  (repository secret).
+    raw=None
+    f=os.environ.get('MPU_CONTENT_DENYLIST_FILE')
+    if f and os.path.exists(f):raw=open(f).read()
+    elif os.environ.get('MPU_CONTENT_DENYLIST_B64'):
+        import base64;raw=base64.b64decode(os.environ['MPU_CONTENT_DENYLIST_B64']).decode()
+    if not raw:return None
+    d=json.loads(raw);return set(d['names']),set(d['phrases']),set(d['shingles'])
+DENY=None if FULL else load_deny()
+bad=[]
+def scan_owner(words):
+    if not DENY:return 0
+    names,ph,sh=DENY;n=0;L=len(words)
+    for i in range(L):
+        if H(words[i:i+1]) in names:n+=1
+        if H(words[i:i+6]) in sh:n+=1
+        for k in range(2,13):
+            if i+k<=L and H(words[i:i+k]) in ph:n+=1
+    return n
+def check_synthetic_html(p,txt):
+    if 'MPU-SYNTHETIC-BASE' not in txt:bad.append(('html without the synthetic-base marker',p));return
+    m=re.search(r'^const DATA=(\{.*\});\s*$',txt,re.M)
+    if not m:bad.append(('html without a parsable DATA block',p));return
+    try:d=json.loads(m.group(1))
+    except Exception:bad.append(('DATA block is not valid JSON',p));return
+    g=lambda o,*k:(g(o.get(k[0],{}),*k[1:]) if k[1:] and isinstance(o,dict) else (o.get(k[0]) if isinstance(o,dict) else None))
+    secs=[g(d,'experience','projects'),g(d,'lab','solutions'),g(d,'lab','challenges'),g(d,'lab','games'),g(d,'content','series'),g(d,'content','books'),g(d,'content','courses')]
+    names=[g(d,'about','name') or '']+[x.get('title','') for sec in secs for x in (sec or [])]
+    names+=[x.get('employer','') for x in (g(d,'about','career') or [])]+[x.get('institution','') for x in (g(d,'about','education') or [])]
+    if p.startswith('base/') and not g(d,'about','name'):bad.append(('base DATA block has no about.name to verify',p))
+    if p.startswith('base/') and not [x for x in names if x]:bad.append(('base DATA block holds no names/titles to verify',p))
+    if not all(str(x).startswith('Synthetic') for x in names if x):bad.append(('DATA block holds non-synthetic names/titles',p))
+for d,dirs,fs in os.walk(ROOT):
+    dirs[:]=[x for x in dirs if x not in SKIP_DIRS]
+    for f in fs:
+        fp=os.path.join(d,f);p=os.path.relpath(fp,ROOT).replace(os.sep,'/')
+        if re.match(r'test/(site[^/]*/mpu-config\.js|backup[^/]*\.zip)$',p):continue   # generated by the UI tests at run time (mock URL + dummy key) or a synthetic backup written by the tests, git-ignored
+        if BAD_PATH.search(p) and not (FULL and OWNER_OK.search(p)):bad.append(('forbidden path',p));continue
+        if p.endswith('.zip'):bad.append(('zip archives are not allowed in the repository or artifacts',p));continue
+        if p.startswith('base/vendor/') or p.startswith('vendor/'):continue
+        try:size=os.path.getsize(fp)
+        except OSError:continue
+        if size>=5_000_000:continue
+        data=open(fp,'rb').read()
+        if not (p in ALLOW_SECRET_FILES or p.endswith('mock_supabase.py')) and SECRET.search(data):bad.append(('secret-like content',p))
+        if not p.lower().endswith(TEXT_EXT) or p in SKIP_CONTENT:continue
+        txt=data.decode('utf-8','replace')
+        if not FULL:
+            for e in {m.group(0) for m in EMAIL.finditer(txt)}:
+                if not EMAIL_OK.search(e) and '@' in e and not re.search(r'@[0-9]',e):bad.append(('e-mail address outside example domains',p));break
+            hits=scan_owner(norm(txt))
+            if hits:bad.append(('embedded owner content (%d denylist match(es))'%hits,p))
+            base=os.path.basename(p)
+            if re.match(r'(MPU_Prototype_V4_[89].*|index)\.html$',base) or p.startswith('base/MPU_Prototype') or p.startswith('ci/_work/') and base.endswith('.html'):check_synthetic_html(p,txt)
+if not FULL and not os.path.exists(os.path.join(ROOT,'base','MPU_Prototype_V4_8_1.html')):bad.append(('missing synthetic base','base/MPU_Prototype_V4_8_1.html'))
+DENY_STATE='RAN' if (DENY or FULL) else 'NOT RUN'
+if not FULL and DENY is None:print('NOTICE owner-phrase scan: NOT RUN (no denylist supplied; structural, secret, e-mail, path and synthetic-DATA checks still ran). This is not a PASS for owner-phrase screening.')
+_s=os.environ.get('GITHUB_STEP_SUMMARY')
+if _s:
+    try:open(_s,'a').write('\n**Privacy guard** - structural/secret/e-mail/synthetic-DATA checks: %s; owner-phrase scan: %s\n'%('FAIL' if bad else 'PASS',DENY_STATE if DENY_STATE=='NOT RUN' else ('FAIL' if any('embedded owner' in k for k,_ in bad) else 'PASS')))
+    except Exception:pass
+for kind,p in bad:print('GUARD FAIL',kind,p)
+print('guard: %d finding(s)'%len(bad));sys.exit(1 if bad else 0)

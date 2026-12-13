@@ -1,0 +1,12 @@
+PASS mock seeded with 48 baseline records (47 from 003 + C02 from 017) 
+PASS ADM-01/02: all 25 projects open in the editor with their baseline title and a phase panel 
+PASS ADM-03/05/06: P07 edited, phase added and a PDF attached through the editor 
+PASS ADM-06: PDF stored private, unpublished 
+PASS ADM-09: edit and phase persist after refresh 
+PASS C02 hackathon opens in the editor (Draft) 
+PASS C02 edit saved and still Draft 
+PASS owner review: 48 of 48 baseline records loaded, none missing 
+PASS other 46 baseline records untouched 
+PASS Course K01 and Book B01 remain Draft 
+PASS no page errors 
+FAILS: none 11 checks

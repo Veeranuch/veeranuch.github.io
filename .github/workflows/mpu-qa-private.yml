@@ -1,0 +1,25 @@
+name: MPU automated QA (full-private)
+
+# FULL regression with owner baseline fixtures. Manual only. Refuses to run in a public repository, so owner data can never
+# be checked out or logged on a public runner. Needs the owner fixtures committed in the PRIVATE repository
+# (migrations/003 + 017, data_readiness/, base/assets*). Uses no secrets, no Supabase, free standard runners.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refuse-public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Stop unless the repository is private
+        run: |
+          if [ "${{ github.event.repository.private }}" != "true" ]; then echo "full-private suite refuses to run in a public repository"; exit 1; fi
+
+  full:
+    needs: refuse-public
+    uses: ./.github/workflows/mpu-qa.yml
+    with:
+      suite: full-private

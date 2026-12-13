@@ -1,0 +1,141 @@
+name: MPU automated QA
+
+# Reusable regression workflow. Free GitHub-hosted standard runners only (ubuntu-24.04), no secrets, no deployment.
+# It never touches Supabase (mpu-qa / staging / production): UI tests run against the in-repo contract mock, DB tests
+# against a throw-away PostgreSQL 16 service container. Live Supabase security tests remain a Codex task.
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "public-safe = synthetic data only (default). full-private = owner baseline fixtures; use ONLY in a private repository"
+        type: choice
+        options: [public-safe, full-private]
+        default: public-safe
+  workflow_call:
+    inputs:
+      suite:
+        type: string
+        default: public-safe
+  pull_request:            # every pull request, including those targeting main (required status check before merge)
+  push:
+    branches: ['qa', 'qa/**']   # the designated QA branch(es); the workflow never pushes, merges or deploys
+
+permissions:
+  contents: read          # nothing else: no id-token, no deployments, no pages, no packages
+
+concurrency:
+  group: mpu-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SUITE: ${{ inputs.suite || 'public-safe' }}
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  guard:
+    name: Repository guard (no credentials, owner drafts, artwork or backups)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Scan the checkout
+        env:
+          MPU_CONTENT_DENYLIST_B64: ${{ secrets.MPU_CONTENT_DENYLIST_B64 }}
+        run: python3 ci/guard_no_private.py . "$SUITE"
+        # public-safe suite additionally refuses any owner fixture directory
+      - name: Public-safe suite must not contain owner data
+        if: env.SUITE == 'public-safe'
+        run: |
+          for p in data_readiness/uat08_handover qa_private migrations/003_load_master_data_drafts.sql migrations/017_add_hackathon_record.sql; do
+            [ -e "$p" ] && { echo "owner data present in a public-safe run: $p"; exit 1; } || true
+          done
+
+  database:
+    name: Database - migrations, publication security, master data integrity
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: ci-only-throwaway, POSTGRES_DB: mpu_ci }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: ci-only-throwaway
+      PGDATABASE: mpu_ci
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Synthetic fixtures
+        run: python3 ci/make_synthetic_fixtures.py ci/_work/synth
+      - name: Migrations 001-019 + synthetic 48-record baseline + UAT-08 / publication / integrity checks
+        run: bash ci/run_db_tests.sh ci/_work/synth
+      - name: Upload text results (no data dumps)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-results
+          path: |
+            /tmp/db_checks.out
+            /tmp/db_integrity.out
+          retention-days: 14
+
+  ui:
+    name: UI - ${{ matrix.browser }}
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install Playwright (browser binaries are free downloads)
+        run: |
+          python -m pip install playwright==1.49.0
+          python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Build + run UI regression (desktop and 320/390/430 px mobile widths inside the suites)
+        env:
+          MPU_CONTENT_DENYLIST_B64: ${{ secrets.MPU_CONTENT_DENYLIST_B64 }}
+        run: bash ci/run_ui_tests.sh "$SUITE" ${{ matrix.browser }}
+      - name: Upload results (JSON + text only; no screenshots, no downloads, no ZIPs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-results-${{ matrix.browser }}
+          path: |
+            ci/_work/results/*.json
+            ci/_work/results/*.log
+            ci/_work/results/summary.txt
+          retention-days: 14
+
+  requirements-report:
+    name: Requirement report (PASS / FAIL / BLOCKED / NOT RUN) and merge gate
+    needs: [guard, database, ui]
+    if: always()               # always report; the job fails whenever any area is FAIL or BLOCKED
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      NEEDS_RESULT: ${{ join(needs.*.result, ',') }}
+      R_GUARD: ${{ needs.guard.result }}
+      R_DB: ${{ needs.database.result }}
+      R_UI: ${{ needs.ui.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { path: results }
+      - name: Report against requirement IDs
+        shell: bash
+        run: python3 ci/coverage_gate.py results "$SUITE" | tee -a "$GITHUB_STEP_SUMMARY"

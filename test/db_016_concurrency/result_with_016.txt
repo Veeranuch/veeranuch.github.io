@@ -1,0 +1,11 @@
+PASS 3 concurrent unpublications (2 PDFs + 1 link) {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS 3 concurrent unpublications repeated, other order {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS unpublish + publish mix: 4 unpublished then 1 & 3 republished concurrently with 2 unpublish {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS concurrent republish of two docs while a third is unpublished {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS same document unpublished by two sessions {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS publish_record (both records) concurrent with two unpublications {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS three unpublications concurrent with a project publish, other order {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS repeat 1: 3 concurrent unpublications {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS repeat 2: 3 concurrent unpublications {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS repeat 3: 3 concurrent unpublications {'restricted_leaked': [], 'lost_updates': [], 'deadlock': False, 'errors': []}
+PASS backup/restore after concurrent unpublications: no restricted refs reintroduced, owner references intact [] 

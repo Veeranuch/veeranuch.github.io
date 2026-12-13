@@ -1,0 +1,29 @@
+== db_015_check
+== db_018_episodes_check
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:34: NOTICE:  PASS A: parent publish exposes only Published episodes; restricted art/docs/urls/notes removed
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:40: NOTICE:  PASS B: anon sees snapshot only
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:51: NOTICE:  PASS C: episode publish writes a new version and snapshot
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:60: NOTICE:  PASS D: unpublish removes only that episode; unpublished edits stay private
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:65: NOTICE:  PASS E: document unpublish propagates to the snapshot
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:69: NOTICE:  PASS F1: unpublished series has no public snapshot
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:73: NOTICE:  PASS F2: episode publish on an unpublished series changes only the draft flag
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:78: NOTICE:  PASS F4: republishing the series never exposes a Draft episode
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:86: NOTICE:  PASS G1: non-LinkedIn url refused
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:86: NOTICE:  PASS G2: empty title refused
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:86: NOTICE:  PASS G3: unknown episode refused
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:86: NOTICE:  PASS G4: bad status refused
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:86: NOTICE:  PASS G5: series without episodes refused
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:88: NOTICE:  PASS G6: not allowed without MFA (aal2)
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:101: NOTICE:  PASS H: restore returns the same draft data and the same public snapshot
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:104: NOTICE:  PASS I: array order is the display order
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:115: NOTICE:  PASS J: rollback republish exposes only episodes Published in that version, no internal fields
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_018_episodes_check.sql:130: NOTICE:  PASS L: several supporting documents per episode keep their order, private/draft ones are dropped, unpublishing one removes only it
+== db_019_cr01_check
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_019_cr01_check.sql:31: NOTICE:  PASS K1: phases whitelisted for project, solution, challenge, game
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_019_cr01_check.sql:45: NOTICE:  PASS K2: all four kinds publish only public phase documents; private/draft/unrights docs, empty phases, unknown phase keys and notes never public
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_019_cr01_check.sql:51: NOTICE:  PASS K3: anon reads snapshots only, not records
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_019_cr01_check.sql:59: NOTICE:  PASS K4: unpublishing a link or file removes it from every public snapshot at once
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_019_cr01_check.sql:63: NOTICE:  PASS K5a: unpublished edits stay private
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_019_cr01_check.sql:71: NOTICE:  PASS K5: version history kept; rollback restores earlier phases and filtering still applies
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_019_cr01_check.sql:85: NOTICE:  PASS K6: restore returns identical phases and identical public snapshots
+psql:/tmp/v1/MPU_QA_public_safe_source/test/db_019_cr01_check.sql:94: NOTICE:  PASS K7: display order = array order; malformed phases publish as empty

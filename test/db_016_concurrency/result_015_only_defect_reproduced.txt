@@ -1,0 +1,3 @@
+FAIL 3 concurrent unpublications (2 PDFs + 1 link) {'restricted_leaked': ['aaaaaaaa-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000002'], 'lost_updates':
+FAIL 3 concurrent unpublications repeated, other order {'restricted_leaked': ['aaaaaaaa-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000003'], 'lost_updat
+FAIL unpublish + publish mix: 4 unpublished then 1 & 3 republished concurrently with 2 unpublish {'restricted_leaked': ['aaaaaaaa-0000-0000-0000-000000000004'], 'lost_upd

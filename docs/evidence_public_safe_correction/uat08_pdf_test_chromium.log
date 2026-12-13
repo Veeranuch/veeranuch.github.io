@@ -1,0 +1,33 @@
+PASS Several PDFs attach to one episode (2 on episode 1, 1 on episode 2) via the structured episode_list 
+PASS Supporting documents are separate from episode artwork 
+PASS Uploaded PDFs are Private drafts by default (nothing public) 
+PASS Legacy text episode field is not touched by structured episodes 
+PASS Persistence after reload: each episode lists its own documents, in order 
+PASS Document title edit applies to the file record 
+PASS Owner preview: all 14 PDF.js pages render, no download/print/embed controls (1280) 
+PASS Class change applied per document 
+PASS Document order inside an episode persists 
+PASS Order restored (up) 
+PASS Replace keeps the document id/links and stores version 2 
+PASS Episode publication publishes its public documents; the other episode and its Private document stay hidden 
+PASS docs-public holds exactly the two published PDFs of episode 1 
+PASS Public card shows one "View document" chip per supporting document of the published episode 
+PASS No Draft episode and no Private document name publicly 
+PASS Public 1280px: episode documents listed without horizontal overflow 
+PASS Public 1280px: 14 PDF.js pages render, no download/print/embed 
+PASS Public 390px: episode documents listed without horizontal overflow 
+PASS Public 390px: 14 PDF.js pages render, no download/print/embed 
+PASS Public 320px: episode documents listed without horizontal overflow 
+PASS Public 320px: 14 PDF.js pages render, no download/print/embed 
+PASS A Private/unpublished episode document is not viewable publicly 
+PASS Storage: private object refused to anon, public object served 
+PASS Document-level unpublish removes only that document from the public episode at once 
+PASS Public page follows (one chip left) 
+PASS Detach removes the document from the episode but keeps the file 
+PASS Delete file removes it everywhere (library, episode, Storage) 
+PASS Backup/restore: episode documents, order and public snapshot identical 
+PASS Version history keeps each publication of the episode documents 
+PASS No page errors 
+PASS 48-record baseline intact 
+
+31 checks, 0 failed 

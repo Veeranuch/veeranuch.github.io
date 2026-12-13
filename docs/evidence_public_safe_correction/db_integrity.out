@@ -1,0 +1,6 @@
+ set_config 
+------------
+ 48
+(1 row)
+
+psql:/tmp/v1/MPU_QA_public_safe_source/ci/sql/master_integrity.sql:18: NOTICE:  PASS master data integrity (48 records)

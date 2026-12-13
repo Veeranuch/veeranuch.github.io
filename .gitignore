@@ -1,0 +1,9 @@
+ci/_work/
+test/site*/
+test/*_results.json
+test/shots*
+test/backup*.zip
+test/__pycache__/
+MPU_Prototype_V4_9_staging.html
+mpu-config.js
+*.zip

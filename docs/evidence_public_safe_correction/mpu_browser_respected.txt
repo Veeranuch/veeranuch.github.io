@@ -1,0 +1,5 @@
+== adm_readiness_test MPU_BROWSER=firefox
+== rc2_profile_save_test MPU_BROWSER=firefox
+== adm_readiness_test MPU_BROWSER=webkit
+== rc2_profile_save_test MPU_BROWSER=webkit
+(binaries for Firefox/WebKit are not installed here: the tests asked for the requested engine, so MPU_BROWSER is honoured; the engines themselves were NOT run)

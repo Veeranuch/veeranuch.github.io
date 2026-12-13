@@ -102,7 +102,7 @@ jobs:
         with: { python-version: '3.12' }
       - name: Install Playwright (browser binaries are free downloads)
         run: |
-          python -m pip install playwright==1.49.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Build + run UI regression (desktop and 320/390/430 px mobile widths inside the suites)
         env:

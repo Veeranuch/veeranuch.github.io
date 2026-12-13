@@ -44,6 +44,8 @@ def confirm(pg):
 BASE=len(M.ST['records'])
 with sync_playwright() as p:
     b=getattr(p,os.environ.get('MPU_BROWSER','chromium')).launch();ctx=b.new_context(viewport={'width':1280,'height':900},accept_downloads=True);pg=ctx.new_page();pg.set_default_timeout(9000)
+    if os.environ.get('CI'):
+        pg.on('console',lambda m:print('DIAG console',m.type,m.text[:200]) if m.type in('error','warning') else None);pg.on('pageerror',lambda e:print('DIAG pageerror',str(e)[:200]));pg.on('requestfailed',lambda r:print('DIAG requestfailed',r.url[-60:],r.failure));pg.on('response',lambda r:print('DIAG response',r.status,r.url[-50:],r.headers.get('content-type')) if ('vendor' in r.url or r.status>=400) else None)
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     login(pg);go(pg,'#/admin/series/a01');pg.wait_for_selector('#expanel')
     for i in range(2):
